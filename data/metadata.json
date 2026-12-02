@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-11-30T19:12:40Z",
+  "checked_at": "2026-12-02T02:29:07Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -24,7 +24,7 @@
       "latest": "2025-12",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Validated BAFA reports: 202508, 202509, 202510, 202511, 202512"
+      "note": "Validated BAFA reports: 202509, 202510, 202511, 202512"
     },
     "charging": {
       "label": "Charging infrastructure",
