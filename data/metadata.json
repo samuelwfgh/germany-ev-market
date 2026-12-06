@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-05T15:38:18Z",
+  "checked_at": "2026-12-06T15:40:19Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
       "status": "ok",
-      "latest": "2026-10",
+      "latest": "2026-11",
       "cadence": "monthly",
       "source": "KBA / VDA + consolidated history",
-      "note": "1498 rows. Current-month overlay skipped: invalid literal for int() with base 10: ''"
+      "note": "1505 rows. Current-month overlay skipped: invalid literal for int() with base 10: ''"
     },
     "used_transfers": {
       "label": "Used transfers",

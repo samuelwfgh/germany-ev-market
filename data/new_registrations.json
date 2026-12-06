@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T15:37:47Z",
-  "latest": "2026-10",
+  "updated_at": "2026-12-06T15:39:49Z",
+  "latest": "2026-11",
   "source": {
     "history": "Robbie Andrew consolidated monthly car-sales dataset (German rows; official registration sources collated)",
     "current_overlay": "ADAC rolling KBA summary when a complete latest-month parse is available",
@@ -10465,7 +10465,7 @@
       "year": 2026,
       "month": 10,
       "fuel": "NonPluginHybrid",
-      "value": 67432
+      "value": 66803
     },
     {
       "ym": "202610",
@@ -10486,14 +10486,63 @@
       "year": 2026,
       "month": 10,
       "fuel": "Hydrogen",
-      "value": 6
+      "value": 7
     },
     {
       "ym": "202610",
       "year": 2026,
       "month": 10,
       "fuel": "Others",
-      "value": 2065
+      "value": 2699
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "Diesel",
+      "value": 23823
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "Petrol",
+      "value": 39360
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "NonPluginHybrid",
+      "value": 65651
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "PluginHybrid",
+      "value": 31578
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "BatteryElectric",
+      "value": 99389
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "Hydrogen",
+      "value": 1
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "fuel": "Others",
+      "value": 1896
     }
   ]
 }
