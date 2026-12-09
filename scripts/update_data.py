@@ -28,7 +28,6 @@ import json
 import math
 import re
 import sys
-import tempfile
 import time
 from copy import deepcopy
 from dataclasses import dataclass
@@ -555,120 +554,213 @@ def update_used_transfers(path: Path, new_path: Path, verbose: bool) -> Outcome:
 
 # ---------- BAFA road fuels ----------
 
-def extract_bafa_xlsx(content: bytes) -> tuple[float|None,float|None]:
+BAFA_INDEX = "https://www.bafa.de/DE/Energie/Rohstoffe/Mineraloelstatistik/mineraloel_node.html"
+BAFA_SECTION = re.compile(r"(?:\d+\.\s*)?Entwicklung der Inlandsablieferungen", re.I)
+BAFA_LABELS = {"dieselkraftstoff": "Diesel", "ottokraftstoff": "Petrol", "motorenbenzin": "Petrol"}
+
+
+def bafa_label(value: Any) -> str | None:
+    return BAFA_LABELS.get(str(value).strip().rstrip("*").strip().casefold())
+
+
+def extract_bafa_xlsx(content: bytes) -> tuple[float | None, float | None]:
     wb = workbook_from_bytes(content)
-    diesel = petrol = None
-    # Prefer sheets/tables containing "Inlandsablieferungen".
-    sheets = sorted(wb.worksheets, key=lambda w: ("inlandsabliefer" not in w.title.lower(), w.title))
-    for ws in sheets:
-        rows=list(ws.iter_rows(values_only=True))
-        context=" ".join(row_text(r) for r in rows[:35]).lower()
-        for vals in rows:
-            txt=row_text(vals)
-            lo=txt.lower()
-            if "dieselkraftstoff" in lo and diesel is None:
-                nums=[n for _,n in numeric_cells(list(vals)) if 100_000 <= n <= 10_000_000]
-                if nums: diesel=nums[0]/1000.0  # t -> 1000 t
-            if ("ottokraftstoff" in lo or re.search(r"\bbenzin\b",lo)) and petrol is None:
-                nums=[n for _,n in numeric_cells(list(vals)) if 100_000 <= n <= 10_000_000]
-                if nums: petrol=nums[0]/1000.0
-        if diesel is not None and petrol is not None:
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        for start, row in enumerate(rows):
+            dedicated_sheet = BAFA_SECTION.fullmatch(ws.title.strip())
+            if not any(BAFA_SECTION.fullmatch(str(v).strip()) for v in row):
+                if start != 0 or not dedicated_sheet:
+                    continue
+            if not any(re.search(r"Mengenangaben in Tonnen", row_text(r), re.I)
+                       for r in rows[start:start + 10]):
+                continue
+            for i, header in enumerate(rows[start:start + 12], start):
+                monthly = [j for j, v in enumerate(header)
+                           if str(v).strip().casefold() == "berichtsmonat"]
+                if not monthly:
+                    continue
+                col = monthly[0]
+                values = {}
+                for vals in rows[i + 1:i + 22]:
+                    if any(re.match(r"^\d+\.\s+(?:Entwicklung|Details) ", str(v).strip())
+                           or str(v).strip().casefold() == "schmiermittel" and
+                           any(str(x).strip().casefold() == "berichtsmonat" for x in vals)
+                           for v in vals if v is not None):
+                        break
+                    key = next((bafa_label(v) for v in vals[:col] if bafa_label(v)), None)
+                    if key is not None:
+                        if key in values:
+                            return None, None
+                        n = parse_number(vals[col])
+                        values[key] = n / 1000 if n is not None else None
+                if values:
+                    return values.get("Diesel"), values.get("Petrol")
+    return None, None
+
+
+def bafa_pdf_page(page: Any) -> tuple[float | None, float | None]:
+    text = page.extract_text() or ""
+    if not any(BAFA_SECTION.fullmatch(line.strip()) for line in text.splitlines()):
+        return None, None
+    if "Mengenangaben in Tonnen" not in text:
+        return None, None
+    # Keep column geometry: plain text drops empty cells and can shift the
+    # previous-year number into a withheld current-month cell.
+    lines: dict[float, list[dict]] = {}
+    for word in page.extract_words():
+        lines.setdefault(round(word["top"], 1), []).append(word)
+    ordered = [sorted(lines[y], key=lambda w: w["x0"]) for y in sorted(lines)]
+    header = next((i for i, line in enumerate(ordered)
+                   if BAFA_SECTION.fullmatch(" ".join(w["text"] for w in line))), None)
+    if header is None:
+        return None, None
+    for i, words in enumerate(ordered[header + 1:], header + 1):
+        columns = [w for w in words if w["text"].casefold() == "berichtsmonat"]
+        if len(columns) >= 2:
+            current, previous = columns[:2]
+            left = current["x0"] - (previous["x0"] - current["x0"]) / 2
+            right = (current["x1"] + previous["x1"]) / 2
             break
-    return diesel,petrol
+    else:
+        return None, None
+    values = {}
+    for words in ordered[i + 1:]:
+        if sum(w["text"].casefold() == "berichtsmonat" for w in words) >= 2:
+            break
+        label = " ".join(w["text"] for w in words if w["x1"] < left)
+        key = bafa_label(label)
+        if key is None:
+            continue
+        if key in values:
+            return None, None
+        cell = [w["text"] for w in words if left <= w["x1"] < right]
+        n = parse_number(cell[0]) if len(cell) == 1 and re.fullmatch(r"\d[\d.,]*", cell[0]) else None
+        values[key] = n / 1000 if n is not None else None
+    return values.get("Diesel"), values.get("Petrol")
 
 
-def extract_bafa_pdf(content: bytes) -> tuple[float|None,float|None]:
-    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
-        f.write(content); f.flush()
-        texts=[]
-        with pdfplumber.open(f.name) as pdf:
-            for page in pdf.pages:
-                t=page.extract_text() or ""
-                if "Inlandsabliefer" in t or "Dieselkraftstoff" in t or "Ottokraftstoff" in t:
-                    texts.append(t)
-    alltext="\n".join(texts)
-    def find(label_re):
-        m=re.search(label_re + r".{0,100}?([\d.]{4,})", alltext, flags=re.I|re.S)
-        if not m: return None
-        n=parse_number(m.group(1))
-        if n is None: return None
-        # Published tables normally use tonnes, occasionally 1000 t. Normalise.
-        return n/1000.0 if n > 100_000 else n
-    return find(r"Dieselkraftstoff"), find(r"(?:Ottokraftstoff|Benzin)")
+def extract_bafa_pdf(content: bytes, year: int, month: int) -> tuple[float | None, float | None]:
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        cover = pdf.pages[0].extract_text() or ""
+        period = re.search(r"Monat\s*:\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})", cover, re.I)
+        if not period or (int(period[2]), MONTH_DE.get(period[1].casefold())) != (year, month):
+            raise ValueError("BAFA PDF cover does not match the requested report month")
+        for page in pdf.pages[1:]:
+            diesel, petrol = bafa_pdf_page(page)
+            if diesel is not None or petrol is not None:
+                return diesel, petrol
+    return None, None
 
 
-def bafa_month_file(year:int,month:int) -> tuple[bytes,str,str]:
-    stem=f"moel_amtliche_daten_{year}_{month:02d}"
-    landing=BAFA_BASE+stem+".html"
-    html=get(landing)
-    soup=BeautifulSoup(html,"html.parser")
-    candidates=[]
-    for a in soup.find_all("a",href=True):
-        href=a["href"]
-        lo=href.lower()
-        if stem in lo and any(ext in lo for ext in (".xlsx",".xls",".pdf")):
-            candidates.append(urljoin(landing,href))
-    # Direct fallback patterns used on BAFA.
-    candidates += [
-        BAFA_BASE+stem+".xlsx?__blob=publicationFile&v=2",
-        BAFA_BASE+stem+".pdf?__blob=publicationFile&v=2",
-    ]
-    seen=set()
+def bafa_archive_links() -> list[tuple[str, str]]:
+    # The official landing page links to an archive where BAFA can publish
+    # differently named files. Failure here cannot disable direct downloads.
+    soup = BeautifulSoup(get(BAFA_INDEX), "html.parser")
+    link = next((a["href"] for a in soup.select("a[href]")
+                 if a.get_text(" ", strip=True).casefold() == "amtliche mineralöldaten"), None)
+    if not link:
+        return []
+    url = urljoin(BAFA_INDEX, link)
+    archive = BeautifulSoup(get(url), "html.parser")
+    return [(a.get_text(" ", strip=True), urljoin(url, a["href"]))
+            for a in archive.select("a[href]")
+            if "/SharedDocs/Downloads/" in a["href"]]
+
+
+def bafa_month_files(year: int, month: int, archive_links: list[tuple[str, str]]):
+    stem = f"moel_amtliche_daten_{year}_{month:02d}"
+    month_name = next(name for name, number in MONTH_DE.items() if number == month)
+    matching = re.compile(
+        rf"(?<!\d)(?:{year}[_-]{month:02d}|{month:02d}[_-]{year}|{month_name}[ _-]?{year})(?!\d)",
+        re.I,
+    )
+    candidates = [u for title, u in archive_links
+                  if matching.search(title) or matching.search(u.split("?")[0])]
+    candidates.extend(BAFA_BASE + stem + extension for extension in (
+        ".pdf?__blob=publicationFile",
+        ".pdf?__blob=publicationFile&v=2",
+        ".xlsx?__blob=publicationFile&v=2",
+        ".html",
+    ))
+    seen = set()
     for url in candidates:
-        if url in seen: continue
+        if url in seen:
+            continue
         seen.add(url)
         try:
-            b=get(url,binary=True)
-            if not isinstance(b,bytes) or len(b)<5000: continue
-            typ="xlsx" if b[:2]==b"PK" else ("pdf" if b[:4]==b"%PDF" else "")
-            if typ: return b,typ,url
-        except Exception:
-            pass
-    raise RuntimeError("no downloadable BAFA monthly file found")
+            content = get(url, binary=True)
+            if content.startswith(b"%PDF"):
+                yield content, "pdf", url
+            elif content.startswith(b"PK"):
+                yield content, "xlsx", url
+            elif ".html" in url.split("?")[0]:
+                soup = BeautifulSoup(content, "html.parser")
+                candidates.extend(urljoin(url, a["href"]) for a in soup.select("a[href]")
+                                  if matching.search(a["href"].split("?")[0])
+                                  and re.search(r"\.(?:pdf|xlsx)(?:\?|$)", a["href"], re.I))
+        except RuntimeError:
+            continue
 
 
-def update_road_fuels(path:Path,verbose:bool) -> Outcome:
-    obj=load_json(path,{"schema_version":1,"rows":[]})
-    rows={str(r["ym"]):r for r in obj.get("rows",[])}
-    now=datetime.now(timezone.utc)
-    found=[]
-    # Recheck 20 recent report months; BAFA can have long publication lag/revisions.
-    months=[]
-    yy,mm=now.year,now.month
-    for d in range(16):
-        m=mm-d; y=yy
-        while m<=0: m+=12; y-=1
-        months.append((y,m))
-    for y,m in reversed(months):
-        ym=ym_key(y,m)
-        try:
-            content,typ,url=bafa_month_file(y,m)
-            diesel,petrol=(extract_bafa_xlsx(content) if typ=="xlsx" else extract_bafa_pdf(content))
-            # Require plausible monthly road-fuel quantities in 1000 t.
-            if diesel is not None and not 800 <= diesel <= 5000: diesel=None
-            if petrol is not None and not 400 <= petrol <= 3000: petrol=None
-            if diesel is None and petrol is None:
-                raise ValueError("could not identify a plausible diesel/petrol domestic-delivery row")
-            old=rows.get(ym,{"ym":ym,"year":y,"month":m,"Diesel":None,"Petrol":None})
-            rec=dict(old)
-            if diesel is not None: rec["Diesel"]=round(diesel,1)
-            if petrol is not None: rec["Petrol"]=round(petrol,1)
-            rows[ym]=rec
-            found.append(ym)
-        except Exception as e:
-            log(f"[road fuels] {ym}: {e}",verbose)
-    out=deepcopy(obj)
+def update_road_fuels(path: Path, verbose: bool) -> Outcome:
+    obj = load_json(path, {"schema_version": 1, "rows": []})
+    rows = {str(r["ym"]): r for r in obj.get("rows", [])}
+    now = datetime.now(timezone.utc)
+    found = []
+    try:
+        archive_links = bafa_archive_links()
+    except RuntimeError as e:
+        archive_links = []
+        log(f"[road fuels] BAFA archive unavailable; trying direct downloads: {e}", verbose)
+
+    # Recheck recent months for revisions and newly published reports.
+    for offset in range(15, -1, -1):
+        y, m = divmod(now.year * 12 + now.month - 1 - offset, 12)
+        m += 1
+        ym = ym_key(y, m)
+        verified = {}
+        for content, typ, url in bafa_month_files(y, m, archive_links):
+            try:
+                diesel, petrol = (extract_bafa_xlsx(content) if typ == "xlsx"
+                                  else extract_bafa_pdf(content, y, m))
+            except Exception as e:
+                log(f"[road fuels] {ym}: {url}: {e}", verbose)
+                continue
+            for key, n, lo, hi in (("Diesel", diesel, 800, 5000), ("Petrol", petrol, 400, 3000)):
+                if n is not None and lo <= n <= hi:
+                    verified.setdefault(key, round(n, 1))
+            if len(verified) == 2:
+                break
+        if not verified:
+            log(f"[road fuels] {ym}: no validated domestic-delivery data", verbose)
+            continue
+        row = rows.setdefault(ym, {"ym": ym, "year": y, "month": m, "Diesel": None, "Petrol": None})
+        row.update(verified)
+        found.append(ym)
+
+    out = deepcopy(obj)
     out.update({
-        "schema_version":1,"updated_at":now_iso(),"unit":"1000 tonnes",
-        "source":{"name":"BAFA Amtliche Mineralöldaten","url":"https://www.bafa.de/DE/Energie/Rohstoffe/Mineraloelstatistik/mineraloel_node.html"},
-        "definition":"Domestic deliveries/consumption of diesel and petrol. This is not literal filling-station till sales; published monthly values may be revised.",
-        "rows":sorted(rows.values(),key=lambda r:r["ym"])
+        "schema_version": 1, "unit": "1000 tonnes",
+        "source": {"name": "BAFA Amtliche Mineralöldaten", "url": BAFA_INDEX},
+        "definition": "Domestic deliveries of diesel and petrol; not literal filling-station sales. Published monthly values may be revised.",
+        "rows": sorted(rows.values(), key=lambda r: r["ym"]),
     })
-    changed=write_json_if_changed(path,out)
-    complete=[r["ym"] for r in out["rows"] if r.get("Diesel") is not None and r.get("Petrol") is not None]
-    latest=(max(complete)[:4]+"-"+max(complete)[4:]) if complete else None
-    note=("Validated BAFA reports: "+", ".join(found[-6:])) if found else "No newer parsable BAFA monthly report; kept last known-good data."
-    return Outcome(True,changed,latest,note,out["source"]["url"])
+    changed = False
+    if found and out != obj:
+        out["updated_at"] = now_iso()
+        changed = write_json_if_changed(path, out)
+    complete = [r["ym"] for r in out["rows"] if r.get("Diesel") is not None and r.get("Petrol") is not None]
+    latest = f"{complete[-1][:4]}-{complete[-1][4:]}" if complete else None
+    note = "Validated BAFA reports: " + ", ".join(found[-6:]) if found else "No BAFA report validated."
+    # A successful download of an old report is not a fresh source check.
+    max_age = 4
+    expected_year, expected_month = divmod(now.year * 12 + now.month - 1 - max_age, 12)
+    warn = not found or latest is None or latest < f"{expected_year:04d}-{expected_month + 1:02d}"
+    if warn:
+        return Outcome(False, changed, latest, note, BAFA_INDEX,
+                       f"{note} Latest complete month: {latest or 'unknown'}; source may be stale.")
+    return Outcome(True, changed, latest, note, BAFA_INDEX)
 
 
 # ---------- Bundesnetzagentur charging ----------
@@ -829,7 +921,7 @@ def main() -> int:
         try:
             out=fn()
             outcomes[name]=out
-            print(f"  OK · latest {out.latest or 'n/a'} · {'changed' if out.changed else 'no file change'}")
+            print(f"  {'OK' if out.ok else 'WARNING'} · latest {out.latest or 'n/a'} · {'changed' if out.changed else 'no file change'}")
         except Exception as e:
             outcomes[name]=Outcome(False,error=str(e))
             print(f"  WARNING · {e}",file=sys.stderr)
@@ -856,7 +948,7 @@ def main() -> int:
             "latest":out.latest or previous.get("latest","unknown"),
             "cadence":cadence,
             "source":source,
-            "note":out.note if out.ok else f"Update failed; last known-good data retained. {out.error}",
+            "note":out.note if out.ok else f"Source warning; unverified values were not imported. {out.error}",
         }
     write_json_if_changed(meta_path,meta)
 

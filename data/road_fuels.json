@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T18:26:19Z",
+  "updated_at": "2026-12-09T18:51:37Z",
   "unit": "1000 tonnes",
   "source": {
     "name": "BAFA Amtliche Mineralöldaten",
     "url": "https://www.bafa.de/DE/Energie/Rohstoffe/Mineraloelstatistik/mineraloel_node.html"
   },
-  "definition": "Domestic deliveries/consumption of diesel and petrol. This is not literal filling-station till sales; published monthly values may be revised.",
+  "definition": "Domestic deliveries of diesel and petrol; not literal filling-station sales. Published monthly values may be revised.",
   "rows": [
     {
       "ym": "201901",
@@ -545,7 +545,7 @@
       "year": 2025,
       "month": 5,
       "Diesel": 2753.0,
-      "Petrol": 1560.5
+      "Petrol": 1572.0
     },
     {
       "ym": "202506",
@@ -558,43 +558,64 @@
       "ym": "202507",
       "year": 2025,
       "month": 7,
-      "Diesel": 2709.6,
-      "Petrol": 588.2
+      "Diesel": 2992.2,
+      "Petrol": 1603.9
     },
     {
       "ym": "202508",
       "year": 2025,
       "month": 8,
-      "Diesel": 2493.2,
-      "Petrol": 532.1
+      "Diesel": 2814.2,
+      "Petrol": 1509.8
     },
     {
       "ym": "202509",
       "year": 2025,
       "month": 9,
-      "Diesel": 2615.5,
-      "Petrol": 638.6
+      "Diesel": 2993.7,
+      "Petrol": 1502.8
     },
     {
       "ym": "202510",
       "year": 2025,
       "month": 10,
-      "Diesel": 2612.6,
-      "Petrol": 655.9
+      "Diesel": 2977.5,
+      "Petrol": null
     },
     {
       "ym": "202511",
       "year": 2025,
       "month": 11,
-      "Diesel": 2577.4,
-      "Petrol": 631.1
+      "Diesel": 2730.8,
+      "Petrol": null
     },
     {
       "ym": "202512",
       "year": 2025,
       "month": 12,
-      "Diesel": 2670.3,
-      "Petrol": 655.6
+      "Diesel": 2766.1,
+      "Petrol": null
+    },
+    {
+      "ym": "202604",
+      "year": 2026,
+      "month": 4,
+      "Diesel": 2364.2,
+      "Petrol": 1403.8
+    },
+    {
+      "ym": "202605",
+      "year": 2026,
+      "month": 5,
+      "Diesel": 2698.3,
+      "Petrol": 1584.8
+    },
+    {
+      "ym": "202606",
+      "year": 2026,
+      "month": 6,
+      "Diesel": 2946.2,
+      "Petrol": 1616.9
     }
   ]
 }
