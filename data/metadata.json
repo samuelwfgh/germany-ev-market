@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-09T20:58:26Z",
+  "checked_at": "2026-12-10T06:46:33Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -24,7 +24,7 @@
       "latest": "2026-06",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "BAFA April–June 2026 verified. Other 2026 months and October–December 2025 petrol not verified; left blank. Official BAFA archive returned HTTP 403 at review time."
+      "note": "Source warning; unverified values were not imported. Validated BAFA reports: 202509, 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
     },
     "charging": {
       "label": "Charging infrastructure",
