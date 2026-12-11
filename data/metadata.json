@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-10T22:44:12Z",
+  "checked_at": "2026-12-11T23:31:28Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -29,10 +29,10 @@
     "charging": {
       "label": "Charging infrastructure",
       "status": "ok",
-      "latest": "2026-10-01",
+      "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "160,376 normal + 57,737 fast; 9.57 GW. Historical workbook rows recognised: 0."
+      "note": "160,783 normal + 59,109 fast; 9.82 GW. Historical workbook rows recognised: 0."
     },
     "hydrogen": {
       "label": "Hydrogen stations",

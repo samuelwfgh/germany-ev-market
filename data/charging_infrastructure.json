@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-10T22:44:11Z",
-  "latest": "2026-10-01",
+  "updated_at": "2026-12-11T23:31:27Z",
+  "latest": "2026-11-01",
   "source": {
     "name": "Bundesnetzagentur Ladesäulenregister",
     "url": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html"
@@ -81,6 +81,13 @@
       "normal": 160376,
       "fast": 57737,
       "power_mw": 9570
+    },
+    {
+      "date": "2026-11-01",
+      "label": "Nov 2026",
+      "normal": 160783,
+      "fast": 59109,
+      "power_mw": 9820
     }
   ]
 }
