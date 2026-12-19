@@ -19,7 +19,9 @@ Registration timing is not identical to retail sales.
 
 Source: KBA FZ 9 (*Besitzumschreibungen von Kraftfahrzeugen und Kraftfahrzeuganhängern*).
 
-The detailed drivetrain chart is updated only when the updater can validate a complete passenger-car drivetrain row. Total used-market volume can therefore be newer than the detailed drivetrain split.
+The updater reads the selected month's **Pkw** count from **FZ 9.1** (the monthly *Anzahl* column, not the year-to-date column or an all-Kfz total). It imports drivetrain shares only when **FZ 9.2** (the monthly table, not FZ 9.2.1) reports the same Pkw total and the categories reconcile exactly. For petrol and diesel it uses the published *Zusammen* subtotals across engine sizes. Plug-in hybrids are already included in the hybrid total; LPG, CNG and *Sonstige* are displayed as *Others*. A validated monthly total can advance even if the split cannot be validated. The updater keeps last known values on source errors, and reports a warning when a feed is stale or a newly imported total lacks a validated split.
+
+December 2026 audit (Pkw ownership transfers, not all motor vehicles): [September](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=3) **533,447** (not 620,366), [October](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=3) **540,596**, [November](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3) **514,450**. The official files also contain the monthly drivetrain breakdown for August through November.
 
 ## Petrol and diesel road fuels
 

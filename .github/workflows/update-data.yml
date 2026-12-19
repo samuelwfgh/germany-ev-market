@@ -38,7 +38,7 @@ jobs:
       - name: Install updater dependencies
         run: pip install -r requirements.txt
 
-      - name: Test BAFA importer
+      - name: Test data importers
         run: python -m unittest discover -s tests
 
       - name: Refresh public datasets
