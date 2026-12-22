@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-21T15:20:58Z",
+  "checked_at": "2026-12-22T11:21:09Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -16,8 +16,7 @@
       "latest": "2026-11 total / 2026-11 drivetrain",
       "cadence": "monthly",
       "source": "KBA FZ 9",
-      "note": "Validated monthly Pkw totals (FZ 9.1): 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609, 202610, 202611. Validated monthly drivetrain splits (FZ 9.2): 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609, 202610, 202611.",
-      "checked_at": "2026-12-22T11:12:02Z"
+      "note": "Validated monthly Pkw totals (FZ 9.1): 202606, 202607, 202608, 202609, 202610, 202611. Validated monthly drivetrain splits (FZ 9.2): 202606, 202607, 202608, 202609, 202610, 202611."
     },
     "road_fuels": {
       "label": "Road fuels",
@@ -25,7 +24,7 @@
       "latest": "2026-06",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Source warning; unverified values were not imported. Validated BAFA reports: 202509, 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
+      "note": "Source warning; see dataset/month status. Validated BAFA reports: 202509, 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
     },
     "charging": {
       "label": "Charging infrastructure",
@@ -33,7 +32,7 @@
       "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "Source warning; unverified values were not imported. GET failed: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html (HTTP 404)"
+      "note": "Source warning; see dataset/month status. GET failed: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html (HTTP 404)"
     },
     "hydrogen": {
       "label": "Hydrogen stations",
