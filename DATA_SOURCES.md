@@ -19,9 +19,31 @@ Registration timing is not identical to retail sales.
 
 Source: KBA FZ 9 (*Besitzumschreibungen von Kraftfahrzeugen und Kraftfahrzeuganhängern*).
 
-The updater reads the selected month's **Pkw** count from **FZ 9.1** (the monthly *Anzahl* column, not the year-to-date column or an all-Kfz total). It imports drivetrain shares only when **FZ 9.2** (the monthly table, not FZ 9.2.1) reports the same Pkw total and the categories reconcile exactly. For petrol and diesel it uses the published *Zusammen* subtotals across engine sizes. Plug-in hybrids are already included in the hybrid total; LPG, CNG and *Sonstige* are displayed as *Others*. A validated monthly total can advance even if the split cannot be validated. The updater keeps last known values on source errors, and reports a warning when a feed is stale or a newly imported total lacks a validated split.
+The updater reads the selected month's **Pkw** count from **FZ 9.1** (the monthly *Anzahl* column, not the year-to-date column or an all-Kfz total). It imports drivetrain shares only when **FZ 9.2** (the monthly table, not FZ 9.2.1) reports the same Pkw total and all categories reconcile exactly. For petrol and diesel it uses the published *Zusammen* subtotals across engine sizes. Plug-in hybrids are already included in the hybrid total; LPG, CNG and *Sonstige* are displayed as *Others*.
 
-December 2026 audit (Pkw ownership transfers, not all motor vehicles): [September](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=3) **533,447** (not 620,366), [October](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=3) **540,596**, [November](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3) **514,450**. The official files also contain the monthly drivetrain breakdown for August through November.
+**December 22, 2026 audit:** Every month from January through November was backfilled from the original FZ 9 workbooks (v3). Exact category counts replace the previous rounded seed shares. The November FZ 9.1 year-to-date total reconciles to 5,861,912 Pkw transfers.
+
+| Month | Pkw transfers | BEV | Official workbook |
+| --- | ---: | ---: | --- |
+| 2026-01 | 504,170 | 20,876 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202601.xlsx?__blob=publicationFile&v=3) |
+| 2026-02 | 500,119 | 22,278 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202602.xlsx?__blob=publicationFile&v=3) |
+| 2026-03 | 605,378 | 33,887 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202603.xlsx?__blob=publicationFile&v=3) |
+| 2026-04 | 555,152 | 42,513 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202604.xlsx?__blob=publicationFile&v=3) |
+| 2026-05 | 480,740 | 30,574 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202605.xlsx?__blob=publicationFile&v=3) |
+| 2026-06 | 548,286 | 27,306 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202606.xlsx?__blob=publicationFile&v=3) |
+| 2026-07 | 577,139 | 25,980 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202607.xlsx?__blob=publicationFile&v=3) |
+| 2026-08 | 502,435 | 26,769 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202608.xlsx?__blob=publicationFile&v=3) |
+| 2026-09 | 533,447 | 30,738 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=3) |
+| 2026-10 | 540,596 | 33,111 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=3) |
+| 2026-11 | 514,450 | 28,242 | [FZ 9](https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3) |
+
+September's original 620,366 was the total for all motor vehicles, not Pkw. Used/new comparisons use the existing new-registration feed (which has its own source and revision policy).
+
+**Missing/revised data:** A validated FZ 9.1 monthly total can advance even without a split. The schema v2 monthly status records `total` and `split` separately, the exact source URL and last successful validation timestamp for each, and a source issue if a recheck fails. `validated` means revalidated successfully; `retained` means an earlier validated observation is preserved because the current recheck failed. Unverified legacy totals are not displayed. A retained split must have its original, unchanged reconciled denominator and counts; a changed total invalidates the old split until it is validated again. Missing/invalidated splits stay blank in charts. Missing new registrations and incomplete YTD comparisons are N/A rather than zero.
+
+The automatic updater rechecks seven recent months and retries older missing, unverified or retained observations. The expected coverage is checked month by month starting January 2026. Until the 20th of each month, the previous month's detailed workbook is allowed to be late (a local grace-period policy, not an official KBA publication deadline). Already observed totals without splits still generate warnings. The dataset distinguishes `checked_at` (attempted source check) and `updated_at` (data series changed). For an explicit historical recheck: `python scripts/update_data.py --data-dir data --used-from 2026-01 --verbose`. Source warning metadata can coexist with a successful workflow so safe partial data remains publishable.
+
+**CI:** Pull requests run offline importer, dataset and frontend checks via `.github/workflows/validate-pr.yml`; no repository writes or Pages deployment. The existing production workflow runs only on main, schedule or manual dispatch.
 
 ## Petrol and diesel road fuels
 
@@ -45,7 +67,7 @@ A station can be nominally operational but temporarily unavailable. The dashboar
 
 ## Fail-closed rule
 
-Every automated source is parsed into a temporary representation first. The updater applies sanity checks before replacing the JSON dataset. If the source is missing, blocked, revised into an unknown layout, or produces implausible values, the previous known-good dataset remains live and `metadata.json` records a warning.
+Every automated source is parsed into a temporary representation first. The updater applies sanity checks before replacing the JSON dataset. If the source is missing, blocked, revised into an unknown layout, or produces implausible values, previous known-good observations remain live where still consistent and `metadata.json` records a warning; FZ 9 partial imports follow the policy above.
 
 ### BAFA import and December 2026 audit
 

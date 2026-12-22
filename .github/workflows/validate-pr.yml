@@ -1,0 +1,40 @@
+name: Validate pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run importer regression tests
+        run: python -m unittest discover -s tests
+      - name: Check committed data (offline)
+        run: |
+          python scripts/update_data.py --data-dir data --no-network
+          python scripts/validate_data.py data
+      - name: Run used-market frontend regression tests
+        run: node --test tests/test_used_frontend.cjs
+      - name: Check complete inline JavaScript syntax
+        run: |
+          python -c "from pathlib import Path; s=Path('index.html').read_text(); Path('/tmp/site-inline.js').write_text(s.split('<script>')[1].split('</script>')[0])"
+          node --check /tmp/site-inline.js

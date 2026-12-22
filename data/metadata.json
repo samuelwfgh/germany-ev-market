@@ -13,10 +13,11 @@
     "used_transfers": {
       "label": "Used transfers",
       "status": "ok",
-      "latest": "2026-09 total / 2026-07 drivetrain",
+      "latest": "2026-11 total / 2026-11 drivetrain",
       "cadence": "monthly",
       "source": "KBA FZ 9",
-      "note": "No newer validated KBA workbook found; kept last known-good detailed series."
+      "note": "Validated monthly Pkw totals (FZ 9.1): 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609, 202610, 202611. Validated monthly drivetrain splits (FZ 9.2): 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609, 202610, 202611.",
+      "checked_at": "2026-12-22T11:12:02Z"
     },
     "road_fuels": {
       "label": "Road fuels",

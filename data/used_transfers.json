@@ -1,97 +1,244 @@
 {
-  "schema_version": 1,
-  "updated_at": "2026-12-11T23:30:45Z",
-  "latest_detailed": "2026-07",
-  "latest_total": "2026-09",
+  "schema_version": 2,
+  "updated_at": "2026-12-22T11:12:02Z",
+  "latest_detailed": "2026-11",
+  "latest_total": "2026-11",
   "source": {
     "name": "KBA FZ 9",
-    "url": "https://www.govdata.de/suche/daten/fz-9-2026-besitzumschreibungen-von-kraftfahrzeugen-und-kraftfahrzeuganhangern"
+    "url": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3"
   },
-  "quality_note": "Some seeded 2026 drivetrain shares combine KBA-published rounded shares with exact BEV/PHEV counts. The updater replaces/adds months only when a complete defensible KBA row can be parsed.",
+  "quality_note": "FZ 9.1 monthly Pkw totals; FZ 9.2 exact category counts. Only reconciled splits are published; month_status records retained, missing or invalidated data.",
   "drivetrain_shares": [
     {
       "ym": "202601",
       "year": 2026,
       "month": 1,
-      "total": 100,
-      "Petrol": 56.9,
-      "Diesel": 26.6,
-      "NonPluginHybrid": 8.8771,
-      "PluginHybrid": 2.7229,
+      "total": 100.0,
+      "denominator": 504170,
+      "counts": {
+        "Petrol": 286859,
+        "Diesel": 134088,
+        "BatteryElectric": 20876,
+        "PluginHybrid": 13728,
+        "NonPluginHybrid": 44793,
+        "Others": 3826
+      },
+      "Petrol": 56.8973,
+      "Diesel": 26.5958,
       "BatteryElectric": 4.1407,
-      "Others": 0.7593
+      "PluginHybrid": 2.7229,
+      "NonPluginHybrid": 8.8845,
+      "Others": 0.7589
     },
     {
       "ym": "202602",
       "year": 2026,
       "month": 2,
-      "total": 100,
-      "Petrol": 55.4,
-      "Diesel": 26.3,
-      "NonPluginHybrid": 10.0171,
-      "PluginHybrid": 2.9829,
+      "total": 100.0,
+      "denominator": 500119,
+      "counts": {
+        "Petrol": 277194,
+        "Diesel": 131752,
+        "BatteryElectric": 22278,
+        "PluginHybrid": 14918,
+        "NonPluginHybrid": 50316,
+        "Others": 3661
+      },
+      "Petrol": 55.4256,
+      "Diesel": 26.3441,
       "BatteryElectric": 4.4545,
-      "Others": 0.8455
+      "PluginHybrid": 2.9829,
+      "NonPluginHybrid": 10.0608,
+      "Others": 0.732
     },
     {
       "ym": "202603",
       "year": 2026,
       "month": 3,
-      "total": 100,
+      "total": 100.0,
+      "denominator": 605378,
+      "counts": {
+        "Petrol": 333861,
+        "Diesel": 153557,
+        "BatteryElectric": 33887,
+        "PluginHybrid": 18239,
+        "NonPluginHybrid": 61256,
+        "Others": 4578
+      },
       "Petrol": 55.1492,
       "Diesel": 25.3655,
-      "NonPluginHybrid": 10.1186,
-      "PluginHybrid": 3.0128,
       "BatteryElectric": 5.5977,
+      "PluginHybrid": 3.0128,
+      "NonPluginHybrid": 10.1186,
       "Others": 0.7562
     },
     {
       "ym": "202604",
       "year": 2026,
       "month": 4,
-      "total": 100,
-      "Petrol": 54.9,
-      "Diesel": 24.1,
-      "NonPluginHybrid": 9.3236,
-      "PluginHybrid": 3.2047,
+      "total": 100.0,
+      "denominator": 555152,
+      "counts": {
+        "Petrol": 304969,
+        "Diesel": 133619,
+        "BatteryElectric": 42513,
+        "PluginHybrid": 17791,
+        "NonPluginHybrid": 51760,
+        "Others": 4500
+      },
+      "Petrol": 54.9343,
+      "Diesel": 24.0689,
       "BatteryElectric": 7.6579,
-      "Others": 0.8138
+      "PluginHybrid": 3.2047,
+      "NonPluginHybrid": 9.3236,
+      "Others": 0.8106
     },
     {
       "ym": "202605",
       "year": 2026,
       "month": 5,
-      "total": 100,
-      "Petrol": 54.9,
-      "Diesel": 25.3,
-      "NonPluginHybrid": 9.4669,
-      "PluginHybrid": 3.1331,
+      "total": 100.0,
+      "denominator": 480740,
+      "counts": {
+        "Petrol": 264154,
+        "Diesel": 121824,
+        "BatteryElectric": 30574,
+        "PluginHybrid": 15062,
+        "NonPluginHybrid": 45731,
+        "Others": 3395
+      },
+      "Petrol": 54.9474,
+      "Diesel": 25.3409,
       "BatteryElectric": 6.3598,
-      "Others": 0.8402
+      "PluginHybrid": 3.1331,
+      "NonPluginHybrid": 9.5126,
+      "Others": 0.7062
     },
     {
       "ym": "202606",
       "year": 2026,
       "month": 6,
-      "total": 100,
-      "Petrol": 54.8,
-      "Diesel": 26.6,
-      "NonPluginHybrid": 9.969,
-      "PluginHybrid": 2.931,
+      "total": 100.0,
+      "denominator": 548286,
+      "counts": {
+        "Petrol": 300347,
+        "Diesel": 146041,
+        "BatteryElectric": 27306,
+        "PluginHybrid": 16070,
+        "NonPluginHybrid": 54713,
+        "Others": 3809
+      },
+      "Petrol": 54.7793,
+      "Diesel": 26.6359,
       "BatteryElectric": 4.9802,
-      "Others": 0.7198
+      "PluginHybrid": 2.931,
+      "NonPluginHybrid": 9.9789,
+      "Others": 0.6947
     },
     {
       "ym": "202607",
       "year": 2026,
       "month": 7,
-      "total": 100,
+      "total": 100.0,
+      "denominator": 577139,
+      "counts": {
+        "Petrol": 314491,
+        "Diesel": 157197,
+        "BatteryElectric": 25980,
+        "PluginHybrid": 16271,
+        "NonPluginHybrid": 59142,
+        "Others": 4058
+      },
       "Petrol": 54.4914,
       "Diesel": 27.2373,
-      "NonPluginHybrid": 10.2474,
-      "PluginHybrid": 2.8193,
       "BatteryElectric": 4.5015,
+      "PluginHybrid": 2.8193,
+      "NonPluginHybrid": 10.2474,
       "Others": 0.7031
+    },
+    {
+      "ym": "202608",
+      "year": 2026,
+      "month": 8,
+      "total": 100.0,
+      "denominator": 502435,
+      "counts": {
+        "Petrol": 280735,
+        "Diesel": 125846,
+        "BatteryElectric": 26769,
+        "PluginHybrid": 14401,
+        "NonPluginHybrid": 51021,
+        "Others": 3663
+      },
+      "Petrol": 55.8749,
+      "Diesel": 25.0472,
+      "BatteryElectric": 5.3279,
+      "PluginHybrid": 2.8662,
+      "NonPluginHybrid": 10.1547,
+      "Others": 0.729
+    },
+    {
+      "ym": "202609",
+      "year": 2026,
+      "month": 9,
+      "total": 100.0,
+      "denominator": 533447,
+      "counts": {
+        "Petrol": 298604,
+        "Diesel": 131031,
+        "BatteryElectric": 30738,
+        "PluginHybrid": 15821,
+        "NonPluginHybrid": 53177,
+        "Others": 4076
+      },
+      "Petrol": 55.9763,
+      "Diesel": 24.5631,
+      "BatteryElectric": 5.7621,
+      "PluginHybrid": 2.9658,
+      "NonPluginHybrid": 9.9686,
+      "Others": 0.7641
+    },
+    {
+      "ym": "202610",
+      "year": 2026,
+      "month": 10,
+      "total": 100.0,
+      "denominator": 540596,
+      "counts": {
+        "Petrol": 303014,
+        "Diesel": 130778,
+        "BatteryElectric": 33111,
+        "PluginHybrid": 16750,
+        "NonPluginHybrid": 52923,
+        "Others": 4020
+      },
+      "Petrol": 56.0518,
+      "Diesel": 24.1914,
+      "BatteryElectric": 6.1249,
+      "PluginHybrid": 3.0984,
+      "NonPluginHybrid": 9.7898,
+      "Others": 0.7436
+    },
+    {
+      "ym": "202611",
+      "year": 2026,
+      "month": 11,
+      "total": 100.0,
+      "denominator": 514450,
+      "counts": {
+        "Petrol": 290458,
+        "Diesel": 124947,
+        "BatteryElectric": 28242,
+        "PluginHybrid": 15196,
+        "NonPluginHybrid": 51977,
+        "Others": 3630
+      },
+      "Petrol": 56.4599,
+      "Diesel": 24.2875,
+      "BatteryElectric": 5.4897,
+      "PluginHybrid": 2.9538,
+      "NonPluginHybrid": 10.1034,
+      "Others": 0.7056
     }
   ],
   "market_totals": [
@@ -164,8 +311,117 @@
       "label": "Sep",
       "year": 2026,
       "month": 9,
-      "Used": 620366,
+      "Used": 533447,
       "New": 256774
+    },
+    {
+      "ym": "202610",
+      "label": "Oct",
+      "year": 2026,
+      "month": 10,
+      "Used": 540596,
+      "New": 254492
+    },
+    {
+      "ym": "202611",
+      "label": "Nov",
+      "year": 2026,
+      "month": 11,
+      "Used": 514450,
+      "New": 261698
     }
-  ]
+  ],
+  "checked_at": "2026-12-22T11:12:02Z",
+  "coverage_start": "202601",
+  "expected_through": "202611",
+  "month_status": {
+    "202601": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202601.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202601.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202602": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202602.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202602.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202603": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202603.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202603.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202604": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202604.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202604.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202605": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202605.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202605.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202606": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202606.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202606.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202607": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202607.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202607.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202608": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202608.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202608.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202609": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202610": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    },
+    "202611": {
+      "total": "validated",
+      "split": "validated",
+      "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3",
+      "total_validated_at": "2026-12-22T11:12:02Z",
+      "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=3",
+      "split_validated_at": "2026-12-22T11:12:02Z"
+    }
+  }
 }

@@ -36,6 +36,13 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urljoin
 from zipfile import BadZipFile
+from xml.etree.ElementTree import ParseError
+from openpyxl.utils.exceptions import InvalidFileException
+
+if __package__:
+    from .validate_data import validate_used
+else:
+    from validate_data import validate_used
 
 import requests
 from bs4 import BeautifulSoup
@@ -401,81 +408,142 @@ def extract_fz9_drivetrains(workbook, month: str, total: int) -> dict[str, int]:
             "Others": counts["LPG"] + counts["CNG"] + counts["Other"]}
 
 
-def update_used_transfers(path: Path, new_path: Path, verbose: bool) -> Outcome:
-    obj = load_json(path, {"schema_version":1,"drivetrain_shares":[],"market_totals":[]})
+USED_KEYS = ("Petrol", "Diesel", "NonPluginHybrid", "PluginHybrid", "BatteryElectric", "Others")
+USED_HISTORY_START = "202601"
+
+
+def shift_month(ym: str, offset: int) -> str:
+    year, month = int(ym[:4]), int(ym[4:])
+    y, m = divmod(year * 12 + month - 1 + offset, 12)
+    return ym_key(y, m + 1)
+
+
+def month_range(start: str, end: str) -> list[str]:
+    result = []
+    while start <= end:
+        result.append(start)
+        start = shift_month(start, 1)
+    return result
+
+
+def expected_used_month(now: datetime) -> str:
+    # FZ 9 workbooks may lag the first press release: the 20th is a local
+    # grace-period policy, not an official KBA publication deadline.
+    return shift_month(ym_key(now.year, now.month), -1 if now.day >= 20 else -2)
+
+
+def iso_month(ym: str | None) -> str | None:
+    return ym[:4] + "-" + ym[4:] if ym else None
+
+
+def update_used_transfers(path: Path, new_path: Path, verbose: bool, *, backfill_from: str | None = None) -> Outcome:
+    obj = load_json(path, {"schema_version": 1, "drivetrain_shares": [], "market_totals": []})
     shares = {str(r["ym"]): r for r in obj.get("drivetrain_shares", [])}
     totals = {str(r["ym"]): r for r in obj.get("market_totals", [])}
-    new_obj = load_json(new_path, {"rows":[]})
-    new_month_total = {}
-    for r in new_obj.get("rows", []):
-        new_month_total.setdefault(str(r["ym"]), 0)
-        new_month_total[str(r["ym"])] += int(r.get("value",0))
+    status = deepcopy(obj.get("month_status", {}))
+    new_month_total: dict[str, int] = {}
+    for r in load_json(new_path, {"rows": []}).get("rows", []):
+        key = str(r["ym"])
+        new_month_total[key] = new_month_total.get(key, 0) + int(r["value"])
 
     now = datetime.now(timezone.utc)
-    # Recheck recent months; KBA can revise files.
-    months = []
-    y, m = now.year, now.month
-    for delta in range(0, 7):
-        mm = m - delta
-        yy = y
-        while mm <= 0:
-            mm += 12; yy -= 1
-        months.append((yy,mm))
+    checked = now_iso()
+    current = ym_key(now.year, now.month)
+    expected = expected_used_month(now)
+    start = min([obj.get("coverage_start", USED_HISTORY_START), *totals])
+    if backfill_from:
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", backfill_from) or backfill_from.replace("-", "") > current:
+            raise ValueError("--used-from must be a non-future YYYY-MM")
+        start = min(start, backfill_from.replace("-", ""))
+
+    # Every month in coverage is tracked. Recheck the latest seven months,
+    # retry all older gaps/legacy data, and optionally revalidate a longer range.
+    for ym in month_range(start, max(expected, max(totals, default=expected))):
+        state = status.setdefault(ym, {})
+        state.setdefault("total", "unverified" if ym in totals else "missing")
+        state.setdefault("split", "unverified" if ym in shares else "missing")
+    pending = {ym for ym, state in status.items()
+               if state.get("total") != "validated" or state.get("split") != "validated"}
+    planned = set(month_range(max(start, shift_month(current, -6)), current)) | pending
+    if backfill_from:
+        planned.update(month_range(backfill_from.replace("-", ""), current))
     total_months, detailed_months = [], []
     names = {number: name for name, number in MONTH_DE.items() if name != "maerz"}
-    for yy,mm in reversed(months):
-        ym = ym_key(yy,mm)
+
+    for ym in sorted(planned):
+        yy, mm = int(ym[:4]), int(ym[4:])
         month = f"{names[mm]} {yy}"
+        state = status.setdefault(ym, {"total": "missing", "split": "missing"})
+        old_total = totals.get(ym, {}).get("Used")
+        old_split = shares.get(ym)
+        old_split_proven = bool(old_split and old_split.get("denominator") == old_total
+                                and state.get("split") in {"validated", "retained"})
+        total_ok = False
+        state.pop("issue", None)
         try:
-            content, _ = download_first(kba_candidate_urls("FZ9", yy, mm))
+            content, url = download_first(kba_candidate_urls("FZ9", yy, mm))
             workbook = workbook_from_bytes(content)
             try:
                 total = extract_fz9_total(workbook, month)
-                totals[ym] = {"ym":ym,"label":MONTH_EN[mm-1],"year":yy,"month":mm,"Used":total,
-                              "New":new_month_total.get(ym, totals.get(ym, {}).get("New"))}
+                totals[ym] = {"ym": ym, "label": MONTH_EN[mm - 1], "year": yy, "month": mm,
+                              "Used": total, "New": new_month_total.get(ym, totals.get(ym, {}).get("New"))}
+                state.update(total="validated", total_source=url, total_validated_at=checked)
                 total_months.append(ym)
+                total_ok = True
                 parsed = extract_fz9_drivetrains(workbook, month, total)
-                shares[ym] = {"ym":ym,"year":yy,"month":mm,"total":100.0,
-                              **{k: round(n / total * 100, 4) for k,n in parsed.items()}}
+                shares[ym] = {"ym": ym, "year": yy, "month": mm, "total": 100.0,
+                              "denominator": total, "counts": parsed,
+                              **{k: round(n / total * 100, 4) for k, n in parsed.items()}}
+                state.update(split="validated", split_source=url, split_validated_at=checked)
                 detailed_months.append(ym)
             finally:
                 workbook.close()
-        except (ValueError, KeyError, RuntimeError, OSError, BadZipFile) as e:
+        except (ValueError, KeyError, RuntimeError, OSError, BadZipFile, InvalidFileException, ParseError) as e:
             log(f"[used] {ym}: {e}", verbose)
+            state["issue"] = str(e)
+            if not total_ok:
+                state["total"] = ("retained" if state.get("total") in {"validated", "retained"} and ym in totals
+                                  else "unverified" if ym in totals else "missing")
+            # A previously validated split is safe to retain ONLY on the same
+            # denominator. A revised total invalidates it until revalidated.
+            if old_split_proven and old_total == totals.get(ym, {}).get("Used"):
+                state["split"] = "retained"
+            else:
+                shares.pop(ym, None)
+                state["split"] = "invalidated" if old_split or state.get("split") == "invalidated" else "missing"
+                state.pop("split_source", None)
+                state.pop("split_validated_at", None)
 
-    out = deepcopy(obj)
-    out["schema_version"]=1
-    out["updated_at"]=now_iso()
-    out["source"]={"name":"KBA FZ 9","url":"https://www.govdata.de/suche/daten/fz-9-2026-besitzumschreibungen-von-kraftfahrzeugen-und-kraftfahrzeuganhangern"}
-    out["drivetrain_shares"]=sorted(shares.values(), key=lambda r:r["ym"])
-    # Backfill new totals for already-known used months from fresh new series.
-    for ym,r in list(totals.items()):
+    # Do not advertise months that are not due yet and have no observations.
+    status = {ym: state for ym, state in status.items() if ym <= expected or ym in totals or ym in shares}
+    for ym, r in totals.items():
         if ym in new_month_total:
-            r["New"]=new_month_total[ym]
-    out["market_totals"]=sorted(totals.values(), key=lambda r:r["ym"])
-    if out["drivetrain_shares"]:
-        out["latest_detailed"]=max(r["ym"] for r in out["drivetrain_shares"])
-        out["latest_detailed"]=out["latest_detailed"][:4]+"-"+out["latest_detailed"][4:]
-    if out["market_totals"]:
-        out["latest_total"]=max(r["ym"] for r in out["market_totals"])
-        out["latest_total"]=out["latest_total"][:4]+"-"+out["latest_total"][4:]
-    # Validate existing+new.
-    for r in out["drivetrain_shares"]:
-        s=sum(float(r.get(k,0)) for k in ("Petrol","Diesel","NonPluginHybrid","PluginHybrid","BatteryElectric","Others"))
-        if not 98.5 <= s <= 101.5:
-            raise ValueError(f"used share sum invalid for {r['ym']}: {s}")
-    changed=write_json_if_changed(path,out)
-    latest=f"{out.get('latest_total','?')} total / {out.get('latest_detailed','?')} drivetrain"
+            r["New"] = new_month_total[ym]
+    out = deepcopy(obj)
+    out.update(schema_version=2, checked_at=checked, coverage_start=start,
+               expected_through=expected, month_status=dict(sorted(status.items())),
+               drivetrain_shares=sorted(shares.values(), key=lambda r: r["ym"]),
+               market_totals=sorted(totals.values(), key=lambda r: r["ym"]))
+    valid_totals = [ym for ym in totals if status.get(ym, {}).get("total") in {"validated", "retained"}]
+    out["latest_total"] = iso_month(max(valid_totals, default=None))
+    out["latest_detailed"] = iso_month(max(shares, default=None))
+    latest_url = status.get(max(valid_totals, default=""), {}).get("total_source")
+    out["source"] = {"name": "KBA FZ 9", "url": latest_url or f"{KBA_BASE}/FZ9/"}
+    out["quality_note"] = ("FZ 9.1 monthly Pkw totals; FZ 9.2 exact category counts. "
+                           "Only reconciled splits are published; month_status records retained, missing or invalidated data.")
+    if any(out[k] != obj.get(k) for k in ("market_totals", "drivetrain_shares")):
+        out["updated_at"] = checked
+    validate_used(out)
+    changed = write_json_if_changed(path, out)
+    latest = f"{out['latest_total'] or '?'} total / {out['latest_detailed'] or '?'} drivetrain"
     note = (f"Validated monthly Pkw totals (FZ 9.1): {', '.join(total_months) or 'none'}. "
             f"Validated monthly drivetrain splits (FZ 9.2): {', '.join(detailed_months) or 'none'}.")
-    # Detailed workbook publication lags the first monthly press release. Allow
-    # until the 20th before flagging a missing previous month in this feed.
-    expected = ym_key(*months[1 if now.day >= 20 else 2])
     warnings = []
-    if not total_months or max(totals, default="") < expected:
-        warnings.append("Pkw totals may be stale.")
-    if not detailed_months or max(shares, default="") < max(expected, max(totals, default="")):
-        warnings.append("Drivetrain data may be stale.")
+    for field, label in (("total", "Pkw totals"), ("split", "Drivetrain data")):
+        gaps = [ym for ym in month_range(start, max(expected, max(totals, default=expected)))
+                if status.get(ym, {}).get(field) != "validated"]
+        if gaps:
+            warnings.append(f"{label} may be stale, missing or unverified: {', '.join(gaps)}.")
     partial = sorted(set(total_months) - set(detailed_months))
     if partial:
         warnings.append("Pkw totals validated, drivetrain not validated: " + ", ".join(partial) + ".")
@@ -808,11 +876,7 @@ def update_hydrogen(path:Path,verbose:bool) -> Outcome:
 def validate_all(data_dir:Path) -> None:
     new=load_json(data_dir/"new_registrations.json",{})
     validate_new_rows(new.get("rows",[]))
-    used=load_json(data_dir/"used_transfers.json",{})
-    for r in used.get("drivetrain_shares",[]):
-        s=sum(float(r.get(k,0)) for k in ("Petrol","Diesel","NonPluginHybrid","PluginHybrid","BatteryElectric","Others"))
-        if not 98.5<=s<=101.5:
-            raise ValueError(f"used shares do not sum to ~100 for {r.get('ym')}: {s}")
+    validate_used(load_json(data_dir/"used_transfers.json",{}))
     fuel=load_json(data_dir/"road_fuels.json",{})
     if len(fuel.get("rows",[]))<60: raise ValueError("road-fuel history unexpectedly short")
     for r in fuel["rows"]:
@@ -831,6 +895,7 @@ def main() -> int:
     ap.add_argument("--data-dir",default="data")
     ap.add_argument("--no-network",action="store_true")
     ap.add_argument("--verbose",action="store_true")
+    ap.add_argument("--used-from", help="Revalidate FZ 9 history from YYYY-MM")
     args=ap.parse_args()
     data_dir=Path(args.data_dir)
     data_dir.mkdir(parents=True,exist_ok=True)
@@ -842,7 +907,7 @@ def main() -> int:
 
     jobs=[
         ("new_registrations", lambda: update_new_registrations(data_dir/"new_registrations.json", args.verbose)),
-        ("used_transfers", lambda: update_used_transfers(data_dir/"used_transfers.json", data_dir/"new_registrations.json", args.verbose)),
+        ("used_transfers", lambda: update_used_transfers(data_dir/"used_transfers.json", data_dir/"new_registrations.json", args.verbose, backfill_from=args.used_from)),
         ("road_fuels", lambda: update_road_fuels(data_dir/"road_fuels.json", args.verbose)),
         ("charging", lambda: update_charging(data_dir/"charging_infrastructure.json", args.verbose)),
         ("hydrogen", lambda: update_hydrogen(data_dir/"hydrogen_stations.json", args.verbose)),
@@ -880,7 +945,7 @@ def main() -> int:
             "latest":out.latest or previous.get("latest","unknown"),
             "cadence":cadence,
             "source":source,
-            "note":out.note if out.ok else f"Source warning; unverified values were not imported. {out.error}",
+            "note":out.note if out.ok else f"Source warning; see dataset/month status. {out.error}",
         }
     write_json_if_changed(meta_path,meta)
 
