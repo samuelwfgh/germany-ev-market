@@ -35,6 +35,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urljoin
+from zipfile import BadZipFile
+from xml.etree.ElementTree import ParseError
+from openpyxl.utils.exceptions import InvalidFileException
+
+if __package__:
+    from .validate_data import validate_used
+else:
+    from validate_data import validate_used
 
 import requests
 from bs4 import BeautifulSoup
@@ -296,7 +304,7 @@ def update_new_registrations(path: Path, verbose: bool) -> Outcome:
     return Outcome(True, changed, obj["latest"], f"{len(rows)} rows.{overlay_note}", GERMANY_CSV)
 
 
-# ---------- Generic KBA workbook parsing ----------
+# ---------- KBA FZ 9 used transfers ----------
 
 def workbook_from_bytes(content: bytes):
     return load_workbook(io.BytesIO(content), data_only=True, read_only=True)
@@ -304,161 +312,6 @@ def workbook_from_bytes(content: bytes):
 
 def row_text(values: Iterable[Any]) -> str:
     return " | ".join("" if v is None else str(v) for v in values)
-
-
-def numeric_cells(row: list[Any]) -> list[tuple[int, float]]:
-    out = []
-    for i, v in enumerate(row):
-        n = parse_number(v)
-        if n is not None and n >= 0:
-            out.append((i, n))
-    return out
-
-
-def fuel_label_from_text(s: str) -> str | None:
-    t = s.lower()
-    if "plug" in t and "hybrid" in t:
-        return "PluginHybrid"
-    if ("elektro" in t or "battery" in t) and "hybrid" not in t:
-        return "BatteryElectric"
-    if re.search(r"\bdiesel\b", t):
-        return "Diesel"
-    if "benzin" in t or "ottomotor" in t or "ottokraft" in t:
-        return "Petrol"
-    if "wasserstoff" in t or "brennstoffzelle" in t:
-        return "Hydrogen"
-    if "hybrid" in t and "plug" not in t:
-        return "HybridTotal"
-    if "sonstig" in t or "flüssiggas" in t or "fluessiggas" in t or "erdgas" in t:
-        return "OtherComponent"
-    return None
-
-
-def extract_kba_fuels(content: bytes) -> tuple[dict[str,int], int | None]:
-    """
-    Best-effort parser for KBA FZ8/FZ9/FZ10 workbooks.
-
-    KBA workbooks evolve. We deliberately require the parsed five main
-    drivetrain categories to form a plausible passenger-car total before
-    accepting a month. If validation fails, the caller retains old data.
-    """
-    wb = workbook_from_bytes(content)
-    best: tuple[float, dict[str,int], int | None] | None = None
-
-    for ws in wb.worksheets:
-        matrix = []
-        for ridx, row in enumerate(ws.iter_rows(values_only=True), 1):
-            vals = list(row)
-            if any(v is not None for v in vals):
-                matrix.append((ridx, vals))
-            if ridx > 450:
-                break
-
-        # Approach 1: categories are rows; compare values in common numeric columns.
-        category_rows: dict[str, list[Any]] = {}
-        total_rows: list[list[Any]] = []
-        for _, vals in matrix:
-            txt = row_text(vals)
-            lab = fuel_label_from_text(txt)
-            if lab and lab not in category_rows:
-                category_rows[lab] = vals
-            lo = txt.lower()
-            if ("personenkraftwagen" in lo or re.search(r"\bpkw\b", lo)) and ("insgesamt" in lo or "gesamt" in lo):
-                total_rows.append(vals)
-
-        required = {"Diesel","Petrol","PluginHybrid","BatteryElectric"}
-        if required.issubset(category_rows) and ("HybridTotal" in category_rows):
-            # Candidate current-month columns are those numeric in all important rows.
-            common_cols = None
-            for k in required | {"HybridTotal"}:
-                cols = {i for i,n in numeric_cells(category_rows[k]) if 10 <= n <= 5_000_000}
-                common_cols = cols if common_cols is None else common_cols & cols
-            for col in sorted(common_cols or []):
-                vals = {}
-                ok = True
-                for k in required | {"HybridTotal"}:
-                    n = parse_number(category_rows[k][col] if col < len(category_rows[k]) else None)
-                    if n is None:
-                        ok = False
-                        break
-                    vals[k] = int(round(n))
-                if not ok or vals["HybridTotal"] < vals["PluginHybrid"]:
-                    continue
-                parsed = {
-                    "Diesel":vals["Diesel"],
-                    "Petrol":vals["Petrol"],
-                    "PluginHybrid":vals["PluginHybrid"],
-                    "NonPluginHybrid":vals["HybridTotal"]-vals["PluginHybrid"],
-                    "BatteryElectric":vals["BatteryElectric"],
-                }
-                main_sum = sum(parsed.values())
-                if not 50_000 <= main_sum <= 5_000_000:
-                    continue
-
-                total = None
-                for tr in total_rows:
-                    n = parse_number(tr[col] if col < len(tr) else None)
-                    if n and n >= main_sum:
-                        total = int(round(n))
-                        break
-                # Prefer a column that produces a normal monthly Pkw total.
-                if total is not None:
-                    ratio = main_sum / total
-                    if not 0.85 <= ratio <= 1.01:
-                        continue
-                    score = 1000 - abs(total - 250_000) / 1000
-                else:
-                    # Monthly main sums are typically <500k; cumulative columns often millions.
-                    if main_sum > 500_000:
-                        continue
-                    score = 500 - abs(main_sum - 230_000) / 1000
-                if best is None or score > best[0]:
-                    best = (score, parsed, total)
-
-        # Approach 2: category labels and values are laid out as columns in a row.
-        for pos, (_, header) in enumerate(matrix):
-            labels = {}
-            for c, v in enumerate(header):
-                if v is None: continue
-                lab = fuel_label_from_text(str(v))
-                if lab:
-                    labels[lab] = c
-            if not required.issubset(labels) or "HybridTotal" not in labels:
-                continue
-            for _, vals in matrix[pos+1:pos+10]:
-                txt = row_text(vals).lower()
-                if not ("personenkraftwagen" in txt or re.search(r"\bpkw\b", txt) or "insgesamt" in txt):
-                    continue
-                nums = {}
-                try:
-                    for k,c in labels.items():
-                        if k in required | {"HybridTotal"}:
-                            n=parse_number(vals[c] if c<len(vals) else None)
-                            if n is None: raise ValueError
-                            nums[k]=int(round(n))
-                    if nums["HybridTotal"] < nums["PluginHybrid"]: continue
-                    parsed={"Diesel":nums["Diesel"],"Petrol":nums["Petrol"],"PluginHybrid":nums["PluginHybrid"],
-                            "NonPluginHybrid":nums["HybridTotal"]-nums["PluginHybrid"],"BatteryElectric":nums["BatteryElectric"]}
-                    main_sum=sum(parsed.values())
-                    if 50_000 <= main_sum <= 500_000:
-                        best=(900,parsed,None) if best is None or 900>best[0] else best
-                except Exception:
-                    pass
-
-    if not best:
-        raise ValueError("could not find a validated Pkw drivetrain table in workbook")
-    parsed, total = best[1], best[2]
-    if total is None:
-        # We can only derive 'Other' safely when the total is known.
-        parsed["Hydrogen"] = 0
-        parsed["Others"] = 0
-    else:
-        other = total - sum(parsed.values())
-        if other < 0 or other > max(20_000, int(total*0.12)):
-            raise ValueError("KBA workbook residual 'Other' is implausible")
-        parsed["Hydrogen"] = 0
-        parsed["Others"] = other
-    return parsed, total
 
 
 def kba_candidate_urls(series: str, year: int, month: int) -> list[str]:
@@ -482,74 +335,221 @@ def download_first(urls: Iterable[str]) -> tuple[bytes, str]:
     raise RuntimeError(str(last or "no candidate URL succeeded"))
 
 
-def update_used_transfers(path: Path, new_path: Path, verbose: bool) -> Outcome:
-    obj = load_json(path, {"schema_version":1,"drivetrain_shares":[],"market_totals":[]})
+def fz9_text(value: Any) -> str:
+    return " ".join(str(value).casefold().split()) if value is not None else ""
+
+
+def fz9_count(value: Any) -> int:
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or int(value) != value:
+        raise ValueError(f"invalid FZ 9 count: {value!r}")
+    return int(value)
+
+
+def fz9_rows(workbook, sheet: str, month: str, title_suffix: str, columns: int) -> list:
+    rows = list(workbook[sheet].iter_rows(max_col=columns, values_only=True))
+    heading = f"{sheet.lower()} besitzumschreibungen von personenkraftwagen im {month} {title_suffix}"
+    if not any(fz9_text(row[1]) == heading for row in rows[:8]):
+        raise ValueError(f"{sheet}: expected monthly Pkw heading for {month}")
+    return rows
+
+
+def extract_fz9_total(workbook, month: str) -> int:
+    # FZ 9.1 has monthly counts in C and year-to-date counts in E.
+    rows = fz9_rows(workbook, "FZ 9.1", month, "nach marken", 3)
+    if not any(fz9_text(b) == "marke" and fz9_text(c) == month
+               and fz9_text(rows[i + 1][2]) == "anzahl"
+               for i, (_, b, c) in enumerate(rows[:-1])):
+        raise ValueError("FZ 9.1: monthly count column not found")
+    candidates = [fz9_count(c) for _, b, c in rows if fz9_text(b) == "insgesamt"]
+    if len(candidates) != 1 or not 150_000 <= candidates[0] <= 900_000:
+        raise ValueError("FZ 9.1: missing, ambiguous or implausible monthly Pkw total")
+    return candidates[0]
+
+
+def extract_fz9_drivetrains(workbook, month: str, total: int) -> dict[str, int]:
+    # FZ 9.2 (not FZ 9.2.1) is the month, D is the total across emissions classes.
+    rows = fz9_rows(workbook, "FZ 9.2", month, "nach kraftstoffarten, hubraum und emissionsklassen", 4)
+    start = [i for i, (_, b, c, d) in enumerate(rows)
+             if (fz9_text(b), fz9_text(c), fz9_text(d)) == ("kraftstoffart", "hubraum", "insgesamt")]
+    end = [i for i, (_, b, _, _) in enumerate(rows) if fz9_text(b) == "insgesamt"]
+    if len(start) != 1 or len(end) != 1 or end[0] <= start[0]:
+        raise ValueError("FZ 9.2: monthly fuel table boundaries not found")
+    if fz9_count(rows[end[0]][3]) != total:
+        raise ValueError("FZ 9.2: Pkw total disagrees with FZ 9.1")
+    labels = {"elektro (bev)": "BatteryElectric", "hybrid": "Hybrid",
+              "darunter plug-in": "PluginHybrid", "sonstige": "Other"}
+    counts: dict[str, int] = {}
+    block = None
+    for _, b, c, d in rows[start[0] + 1:end[0]]:
+        label, detail = fz9_text(b), fz9_text(c)
+        key = None
+        if label:
+            block = {"benzin": "Petrol", "diesel": "Diesel"}.get(label)
+            key = labels.get(label)
+            if label.startswith("flüssiggas (lpg)"):
+                key = "LPG"
+            if label.startswith("erdgas (cng)"):
+                key = "CNG"
+        if block and detail == "zusammen":
+            key = block
+            block = None
+        if key:
+            if key in counts:
+                raise ValueError(f"FZ 9.2: duplicate {key} row")
+            counts[key] = fz9_count(d)
+    if set(counts) != {"Petrol", "Diesel", "BatteryElectric", "Hybrid", "PluginHybrid", "LPG", "CNG", "Other"}:
+        raise ValueError("FZ 9.2: incomplete monthly drivetrain counts")
+    phev = counts.pop("PluginHybrid")
+    if sum(counts.values()) != total or phev > counts["Hybrid"]:
+        raise ValueError("FZ 9.2: drivetrain counts do not reconcile with Pkw total")
+    return {"Petrol": counts["Petrol"], "Diesel": counts["Diesel"],
+            "BatteryElectric": counts["BatteryElectric"], "PluginHybrid": phev,
+            "NonPluginHybrid": counts["Hybrid"] - phev,
+            "Others": counts["LPG"] + counts["CNG"] + counts["Other"]}
+
+
+USED_KEYS = ("Petrol", "Diesel", "NonPluginHybrid", "PluginHybrid", "BatteryElectric", "Others")
+USED_HISTORY_START = "202601"
+
+
+def shift_month(ym: str, offset: int) -> str:
+    year, month = int(ym[:4]), int(ym[4:])
+    y, m = divmod(year * 12 + month - 1 + offset, 12)
+    return ym_key(y, m + 1)
+
+
+def month_range(start: str, end: str) -> list[str]:
+    result = []
+    while start <= end:
+        result.append(start)
+        start = shift_month(start, 1)
+    return result
+
+
+def expected_used_month(now: datetime) -> str:
+    # FZ 9 workbooks may lag the first press release: the 20th is a local
+    # grace-period policy, not an official KBA publication deadline.
+    return shift_month(ym_key(now.year, now.month), -1 if now.day >= 20 else -2)
+
+
+def iso_month(ym: str | None) -> str | None:
+    return ym[:4] + "-" + ym[4:] if ym else None
+
+
+def update_used_transfers(path: Path, new_path: Path, verbose: bool, *, backfill_from: str | None = None) -> Outcome:
+    obj = load_json(path, {"schema_version": 1, "drivetrain_shares": [], "market_totals": []})
     shares = {str(r["ym"]): r for r in obj.get("drivetrain_shares", [])}
     totals = {str(r["ym"]): r for r in obj.get("market_totals", [])}
-    new_obj = load_json(new_path, {"rows":[]})
-    new_month_total = {}
-    for r in new_obj.get("rows", []):
-        new_month_total.setdefault(str(r["ym"]), 0)
-        new_month_total[str(r["ym"])] += int(r.get("value",0))
+    status = deepcopy(obj.get("month_status", {}))
+    new_month_total: dict[str, int] = {}
+    for r in load_json(new_path, {"rows": []}).get("rows", []):
+        key = str(r["ym"])
+        new_month_total[key] = new_month_total.get(key, 0) + int(r["value"])
 
     now = datetime.now(timezone.utc)
-    # Recheck recent months; KBA can revise files.
-    months = []
-    y, m = now.year, now.month
-    for delta in range(0, 7):
-        mm = m - delta
-        yy = y
-        while mm <= 0:
-            mm += 12; yy -= 1
-        months.append((yy,mm))
-    changed_source = False
-    notes = []
-    for yy,mm in reversed(months):
-        ym = ym_key(yy,mm)
-        try:
-            content,url = download_first(kba_candidate_urls("FZ9", yy, mm))
-            parsed,total = extract_kba_fuels(content)
-            if not total or not 150_000 <= total <= 900_000:
-                raise ValueError(f"implausible/missing used-car total {total}")
-            main_sum = sum(parsed.get(k,0) for k in ("Diesel","Petrol","NonPluginHybrid","PluginHybrid","BatteryElectric","Hydrogen","Others"))
-            if abs(main_sum-total) > max(100, total*0.01):
-                raise ValueError("drivetrain counts do not reconcile with used total")
-            share = {"ym":ym,"year":yy,"month":mm,"total":100.0}
-            for k in ("Petrol","Diesel","NonPluginHybrid","PluginHybrid","BatteryElectric","Others"):
-                share[k] = round(parsed.get(k,0) / total * 100, 4)
-            shares[ym] = share
-            totals[ym] = {"ym":ym,"label":MONTH_EN[mm-1],"year":yy,"month":mm,"Used":total,
-                          "New":new_month_total.get(ym)}
-            changed_source = True
-            notes.append(ym)
-        except Exception as e:
-            log(f"[used] {ym}: {e}", verbose)
+    checked = now_iso()
+    current = ym_key(now.year, now.month)
+    expected = expected_used_month(now)
+    start = min([obj.get("coverage_start", USED_HISTORY_START), *totals])
+    if backfill_from:
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", backfill_from) or backfill_from.replace("-", "") > current:
+            raise ValueError("--used-from must be a non-future YYYY-MM")
+        start = min(start, backfill_from.replace("-", ""))
 
-    out = deepcopy(obj)
-    out["schema_version"]=1
-    out["updated_at"]=now_iso()
-    out["source"]={"name":"KBA FZ 9","url":"https://www.govdata.de/suche/daten/fz-9-2026-besitzumschreibungen-von-kraftfahrzeugen-und-kraftfahrzeuganhangern"}
-    out["drivetrain_shares"]=sorted(shares.values(), key=lambda r:r["ym"])
-    # Backfill new totals for already-known used months from fresh new series.
-    for ym,r in list(totals.items()):
+    # Every month in coverage is tracked. Recheck the latest seven months,
+    # retry all older gaps/legacy data, and optionally revalidate a longer range.
+    for ym in month_range(start, max(expected, max(totals, default=expected))):
+        state = status.setdefault(ym, {})
+        state.setdefault("total", "unverified" if ym in totals else "missing")
+        state.setdefault("split", "unverified" if ym in shares else "missing")
+    pending = {ym for ym, state in status.items()
+               if state.get("total") != "validated" or state.get("split") != "validated"}
+    planned = set(month_range(max(start, shift_month(current, -6)), current)) | pending
+    if backfill_from:
+        planned.update(month_range(backfill_from.replace("-", ""), current))
+    total_months, detailed_months = [], []
+    names = {number: name for name, number in MONTH_DE.items() if name != "maerz"}
+
+    for ym in sorted(planned):
+        yy, mm = int(ym[:4]), int(ym[4:])
+        month = f"{names[mm]} {yy}"
+        state = status.setdefault(ym, {"total": "missing", "split": "missing"})
+        old_total = totals.get(ym, {}).get("Used")
+        old_split = shares.get(ym)
+        old_split_proven = bool(old_split and old_split.get("denominator") == old_total
+                                and state.get("split") in {"validated", "retained"})
+        total_ok = False
+        state.pop("issue", None)
+        try:
+            content, url = download_first(kba_candidate_urls("FZ9", yy, mm))
+            workbook = workbook_from_bytes(content)
+            try:
+                total = extract_fz9_total(workbook, month)
+                totals[ym] = {"ym": ym, "label": MONTH_EN[mm - 1], "year": yy, "month": mm,
+                              "Used": total, "New": new_month_total.get(ym, totals.get(ym, {}).get("New"))}
+                state.update(total="validated", total_source=url, total_validated_at=checked)
+                total_months.append(ym)
+                total_ok = True
+                parsed = extract_fz9_drivetrains(workbook, month, total)
+                shares[ym] = {"ym": ym, "year": yy, "month": mm, "total": 100.0,
+                              "denominator": total, "counts": parsed,
+                              **{k: round(n / total * 100, 4) for k, n in parsed.items()}}
+                state.update(split="validated", split_source=url, split_validated_at=checked)
+                detailed_months.append(ym)
+            finally:
+                workbook.close()
+        except (ValueError, KeyError, RuntimeError, OSError, BadZipFile, InvalidFileException, ParseError) as e:
+            log(f"[used] {ym}: {e}", verbose)
+            state["issue"] = str(e)
+            if not total_ok:
+                state["total"] = ("retained" if state.get("total") in {"validated", "retained"} and ym in totals
+                                  else "unverified" if ym in totals else "missing")
+            # A previously validated split is safe to retain ONLY on the same
+            # denominator. A revised total invalidates it until revalidated.
+            if old_split_proven and old_total == totals.get(ym, {}).get("Used"):
+                state["split"] = "retained"
+            else:
+                shares.pop(ym, None)
+                state["split"] = "invalidated" if old_split or state.get("split") == "invalidated" else "missing"
+                state.pop("split_source", None)
+                state.pop("split_validated_at", None)
+
+    # Do not advertise months that are not due yet and have no observations.
+    status = {ym: state for ym, state in status.items() if ym <= expected or ym in totals or ym in shares}
+    for ym, r in totals.items():
         if ym in new_month_total:
-            r["New"]=new_month_total[ym]
-    out["market_totals"]=sorted(totals.values(), key=lambda r:r["ym"])
-    if out["drivetrain_shares"]:
-        out["latest_detailed"]=max(r["ym"] for r in out["drivetrain_shares"])
-        out["latest_detailed"]=out["latest_detailed"][:4]+"-"+out["latest_detailed"][4:]
-    if out["market_totals"]:
-        out["latest_total"]=max(r["ym"] for r in out["market_totals"])
-        out["latest_total"]=out["latest_total"][:4]+"-"+out["latest_total"][4:]
-    # Validate existing+new.
-    for r in out["drivetrain_shares"]:
-        s=sum(float(r.get(k,0)) for k in ("Petrol","Diesel","NonPluginHybrid","PluginHybrid","BatteryElectric","Others"))
-        if not 98.5 <= s <= 101.5:
-            raise ValueError(f"used share sum invalid for {r['ym']}: {s}")
-    changed=write_json_if_changed(path,out)
-    latest=f"{out.get('latest_total','?')} total / {out.get('latest_detailed','?')} drivetrain"
-    note=("Parsed KBA months: "+", ".join(notes)) if notes else "No newer validated KBA workbook found; kept last known-good detailed series."
-    return Outcome(True,changed,latest,note,out["source"]["url"])
+            r["New"] = new_month_total[ym]
+    out = deepcopy(obj)
+    out.update(schema_version=2, checked_at=checked, coverage_start=start,
+               expected_through=expected, month_status=dict(sorted(status.items())),
+               drivetrain_shares=sorted(shares.values(), key=lambda r: r["ym"]),
+               market_totals=sorted(totals.values(), key=lambda r: r["ym"]))
+    valid_totals = [ym for ym in totals if status.get(ym, {}).get("total") in {"validated", "retained"}]
+    out["latest_total"] = iso_month(max(valid_totals, default=None))
+    out["latest_detailed"] = iso_month(max(shares, default=None))
+    latest_url = status.get(max(valid_totals, default=""), {}).get("total_source")
+    out["source"] = {"name": "KBA FZ 9", "url": latest_url or f"{KBA_BASE}/FZ9/"}
+    out["quality_note"] = ("FZ 9.1 monthly Pkw totals; FZ 9.2 exact category counts. "
+                           "Only reconciled splits are published; month_status records retained, missing or invalidated data.")
+    if any(out[k] != obj.get(k) for k in ("market_totals", "drivetrain_shares")):
+        out["updated_at"] = checked
+    validate_used(out)
+    changed = write_json_if_changed(path, out)
+    latest = f"{out['latest_total'] or '?'} total / {out['latest_detailed'] or '?'} drivetrain"
+    note = (f"Validated monthly Pkw totals (FZ 9.1): {', '.join(total_months) or 'none'}. "
+            f"Validated monthly drivetrain splits (FZ 9.2): {', '.join(detailed_months) or 'none'}.")
+    warnings = []
+    for field, label in (("total", "Pkw totals"), ("split", "Drivetrain data")):
+        gaps = [ym for ym in month_range(start, max(expected, max(totals, default=expected)))
+                if status.get(ym, {}).get(field) != "validated"]
+        if gaps:
+            warnings.append(f"{label} may be stale, missing or unverified: {', '.join(gaps)}.")
+    partial = sorted(set(total_months) - set(detailed_months))
+    if partial:
+        warnings.append("Pkw totals validated, drivetrain not validated: " + ", ".join(partial) + ".")
+    if warnings:
+        return Outcome(False, changed, latest, note, out["source"]["url"], " ".join(warnings) + " " + note)
+    return Outcome(True, changed, latest, note, out["source"]["url"])
 
 
 # ---------- BAFA road fuels ----------
@@ -876,11 +876,7 @@ def update_hydrogen(path:Path,verbose:bool) -> Outcome:
 def validate_all(data_dir:Path) -> None:
     new=load_json(data_dir/"new_registrations.json",{})
     validate_new_rows(new.get("rows",[]))
-    used=load_json(data_dir/"used_transfers.json",{})
-    for r in used.get("drivetrain_shares",[]):
-        s=sum(float(r.get(k,0)) for k in ("Petrol","Diesel","NonPluginHybrid","PluginHybrid","BatteryElectric","Others"))
-        if not 98.5<=s<=101.5:
-            raise ValueError(f"used shares do not sum to ~100 for {r.get('ym')}: {s}")
+    validate_used(load_json(data_dir/"used_transfers.json",{}))
     fuel=load_json(data_dir/"road_fuels.json",{})
     if len(fuel.get("rows",[]))<60: raise ValueError("road-fuel history unexpectedly short")
     for r in fuel["rows"]:
@@ -899,6 +895,7 @@ def main() -> int:
     ap.add_argument("--data-dir",default="data")
     ap.add_argument("--no-network",action="store_true")
     ap.add_argument("--verbose",action="store_true")
+    ap.add_argument("--used-from", help="Revalidate FZ 9 history from YYYY-MM")
     args=ap.parse_args()
     data_dir=Path(args.data_dir)
     data_dir.mkdir(parents=True,exist_ok=True)
@@ -910,7 +907,7 @@ def main() -> int:
 
     jobs=[
         ("new_registrations", lambda: update_new_registrations(data_dir/"new_registrations.json", args.verbose)),
-        ("used_transfers", lambda: update_used_transfers(data_dir/"used_transfers.json", data_dir/"new_registrations.json", args.verbose)),
+        ("used_transfers", lambda: update_used_transfers(data_dir/"used_transfers.json", data_dir/"new_registrations.json", args.verbose, backfill_from=args.used_from)),
         ("road_fuels", lambda: update_road_fuels(data_dir/"road_fuels.json", args.verbose)),
         ("charging", lambda: update_charging(data_dir/"charging_infrastructure.json", args.verbose)),
         ("hydrogen", lambda: update_hydrogen(data_dir/"hydrogen_stations.json", args.verbose)),
@@ -948,7 +945,7 @@ def main() -> int:
             "latest":out.latest or previous.get("latest","unknown"),
             "cadence":cadence,
             "source":source,
-            "note":out.note if out.ok else f"Source warning; unverified values were not imported. {out.error}",
+            "note":out.note if out.ok else f"Source warning; see dataset/month status. {out.error}",
         }
     write_json_if_changed(meta_path,meta)
 

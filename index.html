@@ -292,9 +292,9 @@
   Price figures below are actual average prices paid by private buyers in the DAT survey — not list prices.
 </p>
 <div class="cards">
-  <div class="card"><div class="value" id="usedYTDValue">4.27m</div><div class="label" id="usedYTDLabel">used-car ownership transfers · Jan–Aug 2026</div><div class="detail" id="usedYTDDetail">KBA FZ 9</div></div>
-  <div class="card"><div class="value" id="usedRatioValue">2.4×</div><div class="label" id="usedRatioLabel">used vs new market volume · Aug 2026</div><div class="detail" id="usedRatioDetail">502,435 used ÷ 212,563 new</div></div>
-  <div class="card"><div class="value" id="usedBEVShareValue">4.5%</div><div class="label" id="usedBEVShareLabel">BEV share of used transfers · Jul 2026</div><div class="detail" id="usedBEVShareDetail">latest detailed KBA month</div></div>
+  <div class="card"><div class="value" id="usedYTDValue">N/A</div><div class="label" id="usedYTDLabel">used-car ownership transfers</div><div class="detail" id="usedYTDDetail">KBA FZ 9</div></div>
+  <div class="card"><div class="value" id="usedRatioValue">N/A</div><div class="label" id="usedRatioLabel">used vs new market volume</div><div class="detail" id="usedRatioDetail">Awaiting validated data</div></div>
+  <div class="card"><div class="value" id="usedBEVShareValue">N/A</div><div class="label" id="usedBEVShareLabel">BEV share of used transfers</div><div class="detail" id="usedBEVShareDetail">latest detailed KBA month</div></div>
   <div class="card"><div class="value">€18,310</div><div class="label">average used-car purchase price · 2025</div><div class="detail">private buyers · DAT</div></div>
 </div>
 <div class="grid">
@@ -302,7 +302,7 @@
     <div class="chart-title">Monthly used-car ownership transfers by drivetrain — market share</div>
     <div class="chart-note">The used-market analogue to the monthly new-registration chart. New detailed KBA FZ 9 months are added automatically when the parser can validate the complete drivetrain row.</div>
     <div id="usedMonthlyArea" class="fig"></div>
-    <div class="chart-source">Source: KBA FZ 9. Jan, Feb, May and Jun category shares combine KBA-published rounded shares with exact BEV/PHEV counts; March and July are built from published category counts. Small rounding residuals are grouped as “Other”.</div>
+    <div class="chart-source">Source: KBA FZ 9.1 / FZ 9.2. Exact counts reconcile to monthly Pkw totals; LPG, CNG and Sonstige are grouped as Other. Missing or invalidated splits are blank.</div>
   </div>
   <div class="chartbox">
     <div class="chart-title">Monthly market volume — used vs new</div>
@@ -330,7 +330,7 @@
   </div>
 </div>
 <div class="data-note good"><strong>Why this matters:</strong> electrification reaches the used market with a delay. In July 2026 BEVs were 4.5% of used-car transfers, while BEVs were 29.3% of new registrations in the same month. The difference is a useful measure of how slowly the transition in new-car demand propagates through the installed fleet and second-hand market.</div>
-<div class="data-note proxy"><strong>Used-market methodology:</strong> I do not fabricate an August drivetrain split. August's total transfer volume is already available, but the detailed monthly fuel mix used for this chart currently runs through July. Where KBA secondary publications provide rounded category shares rather than the full count table, the chart uses those published shares plus exact BEV/PHEV counts and assigns only the rounding remainder to “Other”.</div>
+<div class="data-note proxy"><strong>Used-market methodology:</strong> A monthly volume can be available before its drivetrain split. Only reconciled splits are displayed; blank months are not zero and are not interpolated. The latest validated split and any source warnings are reported separately.</div>
 </section>
 
 <div class="rule"></div>
@@ -606,23 +606,9 @@ let CHARGING_DATA=[
 ];
 const MODEL_AVAILABILITY=[{label:'2020',BEV:38,ICE:275},{label:'2025',BEV:159,ICE:194}];
 
-// KBA FZ 9 monthly used-car drivetrain mix. Values below are percentage points and sum to 100.
-// March and July use published category counts. For Jan/Feb/May/Jun, KBA-published rounded
-// petrol/diesel/hybrid shares are combined with exact BEV/PHEV counts; only the rounding residual
-// is assigned to Others. April uses exact hybrid/BEV/PHEV counts plus published petrol/diesel shares.
-let USED_POWERTRAIN_MONTHLY_2026=[
-  {ym:'202601',year:2026,month:1,total:100,Petrol:56.9000,Diesel:26.6000,NonPluginHybrid:8.8771,PluginHybrid:2.7229,BatteryElectric:4.1407,Others:0.7593},
-  {ym:'202602',year:2026,month:2,total:100,Petrol:55.4000,Diesel:26.3000,NonPluginHybrid:10.0171,PluginHybrid:2.9829,BatteryElectric:4.4545,Others:0.8455},
-  {ym:'202603',year:2026,month:3,total:100,Petrol:55.1492,Diesel:25.3655,NonPluginHybrid:10.1186,PluginHybrid:3.0128,BatteryElectric:5.5977,Others:0.7562},
-  {ym:'202604',year:2026,month:4,total:100,Petrol:54.9000,Diesel:24.1000,NonPluginHybrid:9.3236,PluginHybrid:3.2047,BatteryElectric:7.6579,Others:0.8138},
-  {ym:'202605',year:2026,month:5,total:100,Petrol:54.9000,Diesel:25.3000,NonPluginHybrid:9.4669,PluginHybrid:3.1331,BatteryElectric:6.3598,Others:0.8402},
-  {ym:'202606',year:2026,month:6,total:100,Petrol:54.8000,Diesel:26.6000,NonPluginHybrid:9.9690,PluginHybrid:2.9310,BatteryElectric:4.9802,Others:0.7198},
-  {ym:'202607',year:2026,month:7,total:100,Petrol:54.4914,Diesel:27.2373,NonPluginHybrid:10.2474,PluginHybrid:2.8193,BatteryElectric:4.5015,Others:0.7031}
-];
-let USED_NEW_MONTHLY_2026=[
-  {label:'Jan',Used:504170,New:193981},{label:'Feb',Used:500119,New:211262},{label:'Mar',Used:605378,New:294161},{label:'Apr',Used:555152,New:249163},
-  {label:'May',Used:480740,New:239448},{label:'Jun',Used:548286,New:296378},{label:'Jul',Used:577139,New:268068},{label:'Aug',Used:502435,New:212563}
-];
+// Used-market charts require the validated repository dataset; no invented fallback.
+let USED_POWERTRAIN_MONTHLY_2026=[];
+let USED_NEW_MONTHLY_2026=[];
 const ROAD_FUEL_HISTORY_RAW={
   2019:{Diesel:[2956.4,2950.9,3100.5,3229.1,3270.1,3023.5,3401.0,3238.6,3146.9,3365.1,3185.2,2930.8],Petrol:[1361.7,1274.8,1469.7,1473.9,1580.4,1536.0,1615.3,1613.0,1502.3,1583.1,1448.7,1492.1]},
   2020:{Diesel:[2935.7,2877.9,2859.8,2532.3,2673.8,2791.9,3233.1,2947.9,3120.9,3239.8,2820.0,2807.6],Petrol:[1460.0,1374.8,1268.3,965.4,1182.9,1300.1,1562.5,1469.3,1481.4,1497.4,1248.5,1232.0]},
@@ -826,20 +812,32 @@ function stackedChart(id,data,{percent=false,annual=false}={}){
   setChart(id,ctx.s);
 }
 function stackedAreaShareChart(id,data,{showYTD=true,xMode='year'}={}){
-  if(!data.length){const d=document.getElementById(id);if(d)d.innerHTML='';return;}
+  const valid=d=>Number.isFinite(d.total)&&d.total>0;
+  if(!data.some(valid)){const d=document.getElementById(id);if(d)d.textContent='No validated data available.';return;}
   const areaOrder=['Diesel','Petrol','NonPluginHybrid','PluginHybrid','Others','BatteryElectric'];
   const ctx=baseSVG(860,390,{l:58,r:205,t:18,b:45}),n=data.length;
   const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const xTicks=xMode==='month'?data.map((d,i)=>({x:ctx.m.l+i/Math.max(1,n-1)*ctx.iw,label:monthNames[(d.month||1)-1]})):yearTicks(data,ctx);
   axes(ctx,xTicks,100,v=>`${Math.round(v)}%`,{yTicks:5,grid:true});
   xTicks.forEach(t=>ctx.s.insertBefore(svg('line',{x1:t.x,y1:ctx.m.t,x2:t.x,y2:ctx.m.t+ctx.ih,stroke:'#ffffff','stroke-opacity':.17,'stroke-width':1}),ctx.s.firstChild));
-  const cumulative=new Array(n).fill(0),topLines={};
-  areaOrder.forEach(k=>{const lower=cumulative.slice();const upper=data.map((d,i)=>{const share=d.total?100*(d[k]||0)/d.total:0;cumulative[i]+=share;return cumulative[i];});const topPts=upper.map((v,i)=>[ctx.m.l+i/Math.max(1,n-1)*ctx.iw,ctx.m.t+ctx.ih-(v/100)*ctx.ih]);const botPts=lower.map((v,i)=>[ctx.m.l+i/Math.max(1,n-1)*ctx.iw,ctx.m.t+ctx.ih-(v/100)*ctx.ih]).reverse();const poly=svg('polygon',{points:[...topPts,...botPts].map(p=>p.join(',')).join(' '),fill:COLORS[k],stroke:'none','fill-opacity':.92,'data-series':k,class:'chart-series'});
-    bindInteractiveElement(poly,e=>{const box=ctx.s.getBoundingClientRect(),sx=(e.clientX-box.left)*ctx.w/box.width,i=Math.max(0,Math.min(n-1,Math.round((sx-ctx.m.l)/ctx.iw*Math.max(1,n-1)))),d=data[i],share=d.total?100*(d[k]||0)/d.total:0,date=xMode==='month'?`${monthNames[(d.month||1)-1]} ${d.year}`:`${d.year}-${String(d.month).padStart(2,'0')}`,raw=d[k]||0,isShareInput=Math.abs((d.total||0)-100)<.001;return isShareInput?`${date} · ${LABELS[k]}: ${share.toFixed(1)}%`:`${date} · ${LABELS[k]}: ${share.toFixed(1)}% (${fmt(raw)} registrations)`;},k);ctx.s.appendChild(poly);topLines[k]=topPts;});
-  areaOrder.slice(0,-1).forEach(k=>ctx.s.appendChild(svg('polyline',{points:topLines[k].map(p=>p.join(',')).join(' '),fill:'none',stroke:'#242424','stroke-width':.75,'stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none'})));
-  const latest=data[data.length-1],latestYear=latest.year,ytdRows=data.filter(d=>d.year===latestYear&&d.ym<=latest.ym),ytdTotals={};MAIN_ORDER.forEach(k=>ytdTotals[k]=0);let ytdGrand=0;ytdRows.forEach(d=>{MAIN_ORDER.forEach(k=>ytdTotals[k]+=(d[k]||0));ytdGrand+=d.total||0;});
+  const cumulative=new Array(n).fill(0),segments=contiguousSegments(data,valid);
+  const x=i=>ctx.m.l+i/Math.max(1,n-1)*ctx.iw;
+  areaOrder.forEach(k=>{
+    const lower=cumulative.slice(),upper=data.map((d,i)=>{if(valid(d))cumulative[i]+=100*(d[k]||0)/d.total;return cumulative[i];});
+    const y=v=>ctx.m.t+ctx.ih-v/100*ctx.ih;
+    segments.forEach(indices=>{
+      const top=indices.map(i=>[x(i),y(upper[i])]),bottom=indices.map(i=>[x(i),y(lower[i])]).reverse();
+      if(indices.length===1){const i=indices[0],w=Math.min(12,ctx.iw/Math.max(1,n-1)*.35),left=Math.max(ctx.m.l,x(i)-w),right=Math.min(ctx.m.l+ctx.iw,x(i)+w);
+        top.splice(0,1,[left,y(upper[i])],[right,y(upper[i])]);bottom.splice(0,1,[right,y(lower[i])],[left,y(lower[i])]);}
+      const poly=svg('polygon',{points:[...top,...bottom].map(p=>p.join(',')).join(' '),fill:COLORS[k],stroke:'none','fill-opacity':.92,'data-series':k,class:'chart-series'});
+      bindInteractiveElement(poly,e=>{const box=ctx.s.getBoundingClientRect(),sx=(e.clientX-box.left)*ctx.w/box.width,i=Math.max(indices[0],Math.min(indices.at(-1),Math.round((sx-ctx.m.l)/ctx.iw*Math.max(1,n-1)))),d=data[i],share=100*(d[k]||0)/d.total,date=`${d.year}-${String(d.month).padStart(2,'0')}`,raw=d[k]||0,isShareInput=Math.abs(d.total-100)<.001;return isShareInput?`${date} · ${LABELS[k]}: ${share.toFixed(1)}%${d.splitStatus==='retained'?' · recheck pending':''}`:`${date} · ${LABELS[k]}: ${share.toFixed(1)}% (${fmt(raw)} registrations)`;},k);
+      ctx.s.appendChild(poly);
+      if(k!==areaOrder.at(-1))ctx.s.appendChild(svg('polyline',{points:top.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#242424','stroke-width':.75,'pointer-events':'none'}));
+    });
+  });
+  const latest=data.filter(valid).at(-1),latestYear=latest.year,ytdRows=data.filter(d=>valid(d)&&d.year===latestYear&&d.ym<=latest.ym),ytdTotals={};MAIN_ORDER.forEach(k=>ytdTotals[k]=0);let ytdGrand=0;ytdRows.forEach(d=>{MAIN_ORDER.forEach(k=>ytdTotals[k]+=(d[k]||0));ytdGrand+=d.total||0;});
   let base=0;const labels=areaOrder.map(k=>{const share=latest.total?100*(latest[k]||0)/latest.total:0,mid=base+share/2;base+=share;return{k,share,ytd:ytdGrand?100*ytdTotals[k]/ytdGrand:0,target:ctx.m.t+ctx.ih-(mid/100)*ctx.ih};}).sort((a,b)=>a.target-b.target);const top=ctx.m.t+7,bottom=ctx.m.t+ctx.ih-7,minGap=showYTD?31:24;labels.forEach((d,i)=>d.y=Math.max(d.target,i===0?top:labels[i-1].y+minGap));if(labels.length&&labels.at(-1).y>bottom){const shift=labels.at(-1).y-bottom;labels.forEach(d=>d.y-=shift);for(let i=labels.length-2;i>=0;i--)labels[i].y=Math.min(labels[i].y,labels[i+1].y-minGap);}
-  const xEdge=ctx.m.l+ctx.iw,xText=xEdge+27;labels.forEach(d=>{ctx.s.appendChild(svg('polyline',{points:`${xEdge},${d.target} ${xEdge+12},${d.target} ${xText-6},${d.y}`,fill:'none',stroke:COLORS[d.k],'stroke-width':1,'stroke-opacity':.85,'pointer-events':'none'}));ctx.s.appendChild(svg('text',{x:xText,y:d.y-4,'font-size':12.5,fill:COLORS[d.k],'font-weight':500},LABELS[d.k]));const latestText=xMode==='month'?monthNames[(latest.month||1)-1]+' '+latestYear:`${latestYear}-${String(latest.month).padStart(2,'0')}`;ctx.s.appendChild(svg('text',{x:xText,y:d.y+10,'font-size':9.5,fill:'#686868'},`${d.share.toFixed(d.share<1?1:0)}% in ${latestText}`));if(showYTD)ctx.s.appendChild(svg('text',{x:xText,y:d.y+21,'font-size':9.5,fill:'#8a8a8a'},`${d.ytd.toFixed(d.ytd<1?1:0)}% so far in ${latestYear}`));});
+  const xEdge=x(data.indexOf(latest)),xText=ctx.m.l+ctx.iw+27;labels.forEach(d=>{ctx.s.appendChild(svg('polyline',{points:`${xEdge},${d.target} ${xEdge+12},${d.target} ${xText-6},${d.y}`,fill:'none',stroke:COLORS[d.k],'stroke-width':1,'stroke-opacity':.85,'pointer-events':'none'}));ctx.s.appendChild(svg('text',{x:xText,y:d.y-4,'font-size':12.5,fill:COLORS[d.k],'font-weight':500},LABELS[d.k]));const latestText=xMode==='month'?monthNames[(latest.month||1)-1]+' '+latestYear:`${latestYear}-${String(latest.month).padStart(2,'0')}`;ctx.s.appendChild(svg('text',{x:xText,y:d.y+10,'font-size':9.5,fill:'#686868'},`${d.share.toFixed(d.share<1?1:0)}% in ${latestText}`));if(showYTD)ctx.s.appendChild(svg('text',{x:xText,y:d.y+21,'font-size':9.5,fill:'#8a8a8a'},`${d.ytd.toFixed(d.ytd<1?1:0)}% so far in ${latestYear}`));});
   ctx.s.appendChild(svg('rect',{x:ctx.m.l,y:ctx.m.t,width:ctx.iw,height:ctx.ih,fill:'none',stroke:'#888','stroke-width':.8,'pointer-events':'none'}));setChart(id,ctx.s);
 }
 function plugShareChart(id,data){
@@ -932,9 +930,10 @@ function renderStatic(){
   ],{max:70000,valueFormatter:v=>fmt(v),colors:['#3d7c4a','#4d8959','#5d9668','#6da378','#7db087','#8dbd96']});
 
   stackedAreaShareChart('usedMonthlyArea',USED_POWERTRAIN_MONTHLY_2026,{showYTD:false,xMode:(new Set(USED_POWERTRAIN_MONTHLY_2026.map(d=>d.year)).size===1?'month':'year')});
-  genericLineChart('usedNewMonthly',USED_NEW_MONTHLY_2026,[
+  if(USED_NEW_MONTHLY_2026.some(d=>Number.isFinite(d.Used)||Number.isFinite(d.New))) genericLineChart('usedNewMonthly',USED_NEW_MONTHLY_2026,[
     {key:'Used',label:'Used transfers',color:'#568d89',width:2.6},{key:'New',label:'New registrations',color:'#2f6f45',width:2.3}
-  ],{yMin:0,yMax:650000,yFormatter:v=>`${Math.round(v/1000)}k`,xKey:'label'});
+  ],{yMin:0,yFormatter:v=>`${Math.round(v/1000)}k`,xKey:'label'});
+  else document.getElementById('usedNewMonthly').textContent='No validated data available.';
   renderKeyLegend('usedNewLegend',MAIN_ORDER);
   genericStacked100('usedVsNew',NEW_USED_2025,MAIN_ORDER);
   genericLineChart('priceTrend',PRICE_TREND,[
@@ -1059,23 +1058,17 @@ function updateNewCards(rows){
   document.getElementById('latestPlugDetail').textContent=`${fmt((d.BatteryElectric||0)+(d.PluginHybrid||0))} plug-in cars`;
 }
 function updateUsedCards(){
-  if(USED_NEW_MONTHLY_2026.length){
-    const latest=USED_NEW_MONTHLY_2026.at(-1),year=latest.year||2026,month=latest.month||USED_NEW_MONTHLY_2026.length;
-    const sameYear=USED_NEW_MONTHLY_2026.filter(d=>(d.year||year)===year&&(d.month||0)<=month);
-    const sum=sameYear.reduce((s,d)=>s+(d.Used||0),0),ratio=latest.New?latest.Used/latest.New:0;
-    document.getElementById('usedYTDValue').textContent=sum>=1e6?`${(sum/1e6).toFixed(2)}m`:fmt(sum);
-    document.getElementById('usedYTDLabel').textContent=`used-car ownership transfers · Jan–${MONTHS_SHORT[month-1]} ${year}`;
-    document.getElementById('usedYTDDetail').textContent=`${fmt(latest.Used)} in ${MONTHS_SHORT[month-1]} · KBA FZ 9`;
-    document.getElementById('usedRatioValue').textContent=`${ratio.toFixed(1)}×`;
-    document.getElementById('usedRatioLabel').textContent=`used vs new market volume · ${MONTHS_SHORT[month-1]} ${year}`;
-    document.getElementById('usedRatioDetail').textContent=`${fmt(latest.Used)} used ÷ ${fmt(latest.New||0)} new`;
-  }
-  if(USED_POWERTRAIN_MONTHLY_2026.length){
-    const d=USED_POWERTRAIN_MONTHLY_2026.at(-1),share=d.total?100*(d.BatteryElectric||0)/d.total:0;
-    document.getElementById('usedBEVShareValue').textContent=`${share.toFixed(1)}%`;
-    document.getElementById('usedBEVShareLabel').textContent=`BEV share of used transfers · ${MONTHS_SHORT[(d.month||1)-1]} ${d.year}`;
-    document.getElementById('usedBEVShareDetail').textContent='latest validated detailed KBA FZ 9 month';
-  }
+  const {latest,detailed,ytd,ratio}=usedSummary(USED_NEW_MONTHLY_2026,USED_POWERTRAIN_MONTHLY_2026);
+  const put=(id,value)=>{document.getElementById(id).textContent=value;};
+  put('usedYTDValue',ytd===null?'N/A':ytd>=1e6?`${(ytd/1e6).toFixed(2)}m`:fmt(ytd));
+  put('usedYTDLabel',latest?`used-car ownership transfers · Jan–${MONTHS_SHORT[latest.month-1]} ${latest.year}`:'used-car ownership transfers');
+  put('usedYTDDetail',latest?(ytd===null?'Incomplete year · missing months':`${fmt(latest.Used)} in ${MONTHS_SHORT[latest.month-1]} · KBA FZ 9`):'No validated data');
+  put('usedRatioValue',ratio===null?'N/A':`${ratio.toFixed(1)}×`);
+  put('usedRatioLabel',latest?`used vs new market volume · ${MONTHS_SHORT[latest.month-1]} ${latest.year}`:'used vs new market volume');
+  put('usedRatioDetail',ratio===null?'Comparison unavailable':`${fmt(latest.Used)} used ÷ ${fmt(latest.New)} new`);
+  put('usedBEVShareValue',detailed?`${(100*detailed.BatteryElectric/detailed.total).toFixed(1)}%`:'N/A');
+  put('usedBEVShareLabel',detailed?`BEV share of used transfers · ${MONTHS_SHORT[detailed.month-1]} ${detailed.year}`:'BEV share of used transfers');
+  put('usedBEVShareDetail',detailed?(detailed.splitStatus==='retained'?'Last known validated split · recheck pending':'Latest reconciled KBA FZ 9 month'):'No validated split');
 }
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -1095,15 +1088,59 @@ function renderFreshness(meta){
   const el=document.getElementById('freshnessGrid');if(!el)return;
   const items=meta?.datasets||{};
   const order=['new_registrations','used_transfers','road_fuels','charging','hydrogen'];
-  el.innerHTML=order.filter(k=>items[k]).map(k=>{
+  el.replaceChildren();
+  order.filter(k=>items[k]).forEach(k=>{
     const d=items[k],warning=d.status&&d.status!=='ok'&&d.status!=='seeded';
-    return `<div class="freshness-item${warning?' warning':''}"><div class="fresh-title">${d.label||k}</div><div class="fresh-latest">${d.latest||'unknown'}</div><div class="fresh-note">${d.cadence||''}${warning?' · source check warning':''}</div></div>`;
-  }).join('');
+    const item=document.createElement('div');item.className='freshness-item'+(warning?' warning':'');
+    for(const [cls,value] of [['fresh-title',d.label||k],['fresh-latest',d.latest||'unknown'],
+      ['fresh-note',(d.cadence||'')+(warning?' · source check warning':'')],
+      ...(k==='used_transfers'&&warning?[['fresh-note',d.note||'']]:[])]){
+      const child=document.createElement('div');child.className=cls;child.textContent=value;item.appendChild(child);
+    }el.appendChild(item);
+  });
 }
 function normaliseNewJSON(j){return Array.isArray(j?.rows)?j.rows.filter(r=>r&&r.ym&&r.fuel&&Number.isFinite(+r.value)).map(r=>({...r,value:+r.value,year:+r.year,month:+r.month})):[];}
+function normaliseUsedData(j){
+  const validYM=ym=>typeof ym==='string'&&/^\d{4}(0[1-9]|1[0-2])$/.test(ym);
+  const index=ym=>Number(ym.slice(0,4))*12+Number(ym.slice(4))-1;
+  const validStatus=s=>s==='validated'||s==='retained';
+  const state=j?.month_status||{};
+  const totals=new Map((j?.market_totals||[]).filter(r=>validYM(r.ym)).map(r=>[r.ym,r]));
+  const splits=new Map((j?.drivetrain_shares||[]).filter(r=>validYM(r.ym)).map(r=>[r.ym,r]));
+  const keys=[j?.coverage_start,j?.expected_through,...Object.keys(state),...totals.keys(),...splits.keys()].filter(validYM);
+  if(!keys.length)return {market:[],shares:[]};
+  const first=Math.min(...keys.map(index)),last=Math.max(...keys.map(index));
+  const market=[],shares=[];
+  for(let i=first;i<=last;i++){
+    const year=Math.floor(i/12),month=i%12+1,ym=String(year)+String(month).padStart(2,'0');
+    const t=totals.get(ym),s=splits.get(ym),st=state[ym]||{};
+    const used=validStatus(st.total)&&Number.isFinite(t?.Used)?t.Used:null;
+    const base={ym,year,month,label:year+'-'+String(month).padStart(2,'0')};
+    market.push({...base,Used:used,New:Number.isFinite(t?.New)?t.New:null,totalStatus:st.total||'missing'});
+    shares.push(validStatus(st.split)&&used!==null&&s?.denominator===used&&Number.isFinite(s?.total)&&s.total>0
+      ?{...base,...s,splitStatus:st.split}:{...base,total:null,splitStatus:st.split||'missing'});
+  }
+  return {market,shares};
+}
+function contiguousSegments(data, valid){
+  const segments=[];let segment=[];
+  data.forEach((d,i)=>{if(valid(d))segment.push(i);else if(segment.length){segments.push(segment);segment=[];}});
+  if(segment.length)segments.push(segment);
+  return segments;
+}
+function usedSummary(market,shares){
+  const latest=market.filter(r=>Number.isFinite(r.Used)).at(-1);
+  const detailed=shares.filter(r=>Number.isFinite(r.total)&&r.total>0).at(-1);
+  const yearRows=latest?market.filter(r=>r.year===latest.year&&r.month<=latest.month):[];
+  const complete=latest&&yearRows.length===latest.month&&yearRows.every(r=>Number.isFinite(r.Used));
+  const ytd=complete?yearRows.reduce((n,r)=>n+r.Used,0):null;
+  const ratio=latest&&Number.isFinite(latest.New)&&latest.New>0?latest.Used/latest.New:null;
+  return {latest,detailed,ytd,ratio};
+}
 function normaliseUsedJSON(j){
-  if(Array.isArray(j?.drivetrain_shares)&&j.drivetrain_shares.length)USED_POWERTRAIN_MONTHLY_2026=j.drivetrain_shares.map(r=>({...r,year:+r.year,month:+r.month}));
-  if(Array.isArray(j?.market_totals)&&j.market_totals.length)USED_NEW_MONTHLY_2026=j.market_totals.filter(r=>Number.isFinite(+r.Used)&&Number.isFinite(+r.New)).map(r=>({...r,Used:+r.Used,New:+r.New,year:+r.year,month:+r.month,label:r.label||MONTHS_SHORT[(+r.month||1)-1]}));
+  const data=normaliseUsedData(j);
+  USED_NEW_MONTHLY_2026=data.market;
+  USED_POWERTRAIN_MONTHLY_2026=data.shares;
 }
 function normaliseRoadJSON(j){
   if(!Array.isArray(j?.rows)||!j.rows.length)return;
@@ -1161,8 +1198,8 @@ function normaliseH2JSON(j){
     }
 
     const checked=m.status==='fulfilled'&&m.value?.checked_at?new Date(m.value.checked_at).toLocaleString():'unknown';
-    status.className='status live';
-    status.innerHTML=`<span class="dot"></span><strong>Validated repository datasets loaded.</strong> ${loaded}/6 data files available · last automated source check: ${checked}. A warning in the freshness cards means the updater kept the previous known-good data rather than replacing it with an invalid parse.`;
+    status.className=loaded===6?'status live':'status fallback failed';
+    status.innerHTML=`<span class="dot"></span><strong>${loaded===6?'Validated repository datasets loaded.':'Some repository datasets unavailable.'}</strong> ${loaded}/6 data files available · last automated source check: ${checked}. A warning indicates missing, retained or incomplete source data; see the affected months.`;
   }catch(e){
     status.className='status fallback failed';
     status.innerHTML=`<span class="dot"></span><strong>Repository data could not be fully loaded.</strong> Embedded fallback charts remain available. ${String(e.message||e)}`;
