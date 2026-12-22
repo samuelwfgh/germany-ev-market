@@ -54,7 +54,10 @@ USER_AGENT = "germany-ev-market-data-updater/1.0 (+GitHub Pages research project
 TIMEOUT = 15
 GERMANY_CSV = "https://raw.githubusercontent.com/robbieandrew/robbieandrew.github.io/master/carsales/data/all_carsales_monthly.csv"
 ADAC_NEW = "https://www.adac.de/news/neuzulassungen-kba/"
-BNETZA = "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html"
+BNETZA = "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/artikel.html"
+BNETZA_PAGES = (BNETZA, BNETZA.replace("artikel.html", "DownloadundKontakt.html"),
+                BNETZA.replace("artikel.html", "Ladesaeulenkarte/start.htm"))
+BNETZA_WORKBOOK = BNETZA.replace("artikel.html", "_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile")
 IPHE_GERMANY = "https://www.iphe.net/archives/germany"
 BAFA_BASE = "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/"
 KBA_BASE = "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge"
@@ -563,8 +566,18 @@ def bafa_label(value: Any) -> str | None:
     return BAFA_LABELS.get(str(value).strip().rstrip("*").strip().casefold())
 
 
-def extract_bafa_xlsx(content: bytes) -> tuple[float | None, float | None]:
+def extract_bafa_xlsx(content: bytes, year: int | None = None,
+                      month: int | None = None) -> tuple[float | None, float | None]:
     wb = workbook_from_bytes(content)
+    if year is not None:
+        periods = set()
+        for ws in wb.worksheets:
+            for row in ws.iter_rows(min_row=1, max_row=12, values_only=True):
+                period = re.search(r"Monat\s*:\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})", row_text(row), re.I)
+                if period:
+                    periods.add((int(period[2]), MONTH_DE.get(period[1].casefold())))
+        if periods != {(year, month)}:
+            raise ValueError("BAFA workbook report period does not match request")
     for ws in wb.worksheets:
         rows = list(ws.iter_rows(values_only=True))
         for start, row in enumerate(rows):
@@ -599,8 +612,40 @@ def extract_bafa_xlsx(content: bytes) -> tuple[float | None, float | None]:
     return None, None
 
 
+def bafa_decoded_chars(page: Any):
+    """BAFA 2026 Arial Identity-H PDFs without ToUnicode use original glyph IDs.
+    Restrict the verified Arial mapping to that font; unknown glyphs stay invalid.
+    """
+    chars = getattr(page, "chars", [])
+    if not any(re.fullmatch(r"\(cid:\d+\)", c["text"]) for c in chars):
+        return None
+    decoded = []
+    for c in chars:
+        match = re.fullmatch(r"\(cid:(\d+)\)", c["text"])
+        if match:
+            cid = int(match[1])
+            font = c.get("fontname", "").split("+")[-1]
+            value = "\ufffd"
+            if font in {"ArialMT", "Arial-BoldMT"}:
+                # The actual PDF glyph IDs for printable ASCII begin at 3.
+                value = chr(cid + 29) if 3 <= cid <= 97 else {
+                    108: "ä", 124: "ö", 129: "ü",
+                }.get(cid, "\ufffd")
+            c = {**c, "text": value}
+        decoded.append(c)
+    return decoded
+
+
+def bafa_page_text(page: Any) -> str:
+    chars = bafa_decoded_chars(page)
+    return (pdfplumber.utils.extract_text(chars) if chars is not None
+            else page.extract_text()) or ""
+
+
 def bafa_pdf_page(page: Any) -> tuple[float | None, float | None]:
-    text = page.extract_text() or ""
+    chars = bafa_decoded_chars(page)
+    text = (pdfplumber.utils.extract_text(chars) if chars is not None
+            else page.extract_text()) or ""
     if not any(BAFA_SECTION.fullmatch(line.strip()) for line in text.splitlines()):
         return None, None
     if "Mengenangaben in Tonnen" not in text:
@@ -608,7 +653,7 @@ def bafa_pdf_page(page: Any) -> tuple[float | None, float | None]:
     # Keep column geometry: plain text drops empty cells and can shift the
     # previous-year number into a withheld current-month cell.
     lines: dict[float, list[dict]] = {}
-    for word in page.extract_words():
+    for word in (pdfplumber.utils.extract_words(chars) if chars is not None else page.extract_words()):
         lines.setdefault(round(word["top"], 1), []).append(word)
     ordered = [sorted(lines[y], key=lambda w: w["x0"]) for y in sorted(lines)]
     header = next((i for i, line in enumerate(ordered)
@@ -642,7 +687,7 @@ def bafa_pdf_page(page: Any) -> tuple[float | None, float | None]:
 
 def extract_bafa_pdf(content: bytes, year: int, month: int) -> tuple[float | None, float | None]:
     with pdfplumber.open(io.BytesIO(content)) as pdf:
-        cover = pdf.pages[0].extract_text() or ""
+        cover = bafa_page_text(pdf.pages[0])
         period = re.search(r"Monat\s*:\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})", cover, re.I)
         if not period or (int(period[2]), MONTH_DE.get(period[1].casefold())) != (year, month):
             raise ValueError("BAFA PDF cover does not match the requested report month")
@@ -656,12 +701,16 @@ def extract_bafa_pdf(content: bytes, year: int, month: int) -> tuple[float | Non
 def bafa_archive_links() -> list[tuple[str, str]]:
     # The official landing page links to an archive where BAFA can publish
     # differently named files. Failure here cannot disable direct downloads.
-    soup = BeautifulSoup(get(BAFA_INDEX), "html.parser")
-    link = next((a["href"] for a in soup.select("a[href]")
-                 if a.get_text(" ", strip=True).casefold() == "amtliche mineralöldaten"), None)
-    if not link:
-        return []
-    url = urljoin(BAFA_INDEX, link)
+    fallback = ("https://www.bafa.de/SiteGlobals/Forms/Suche/Infothek/Infothek_Formular.html"
+                "?nn=1463798&templateQueryString=Amtliche+Daten+Mineral%C3%B6l&submit=Senden"
+                "&documentType_=type_statistic&resultsPerPage=100&sortOrder=dateOfIssue_dt+desc")
+    try:
+        soup = BeautifulSoup(get(BAFA_INDEX), "html.parser")
+        link = next((a["href"] for a in soup.select("a[href]")
+                     if a.get_text(" ", strip=True).casefold() == "amtliche mineralöldaten"), None)
+    except RuntimeError:
+        link = None
+    url = urljoin(BAFA_INDEX, link) if link else fallback
     archive = BeautifulSoup(get(url), "html.parser")
     return [(a.get_text(" ", strip=True), urljoin(url, a["href"]))
             for a in archive.select("a[href]")
@@ -669,22 +718,27 @@ def bafa_archive_links() -> list[tuple[str, str]]:
 
 
 def bafa_month_files(year: int, month: int, archive_links: list[tuple[str, str]]):
-    stem = f"moel_amtliche_daten_{year}_{month:02d}"
     month_name = next(name for name, number in MONTH_DE.items() if number == month)
     matching = re.compile(
-        rf"(?<!\d)(?:{year}[_-]{month:02d}|{month:02d}[_-]{year}|{month_name}[ _-]?{year})(?!\d)",
+        rf"(?<!\d)(?:{year}[_-]0?{month}|0?{month}[_-]{year}|{month_name}[ _-]?{year})(?!\d)",
         re.I,
     )
     candidates = [u for title, u in archive_links
                   if matching.search(title) or matching.search(u.split("?")[0])]
-    candidates.extend(BAFA_BASE + stem + extension for extension in (
+    stems = dict.fromkeys(f"moel_amtliche_daten_{year}_{m}" for m in
+                          (str(month), f"{month:02d}") if year >= 2026)
+    if not stems:
+        stems = dict.fromkeys((f"moel_amtliche_daten_{year}_{month:02d}",))
+    candidates.extend(BAFA_BASE + stem + extension for stem in stems for extension in (
+        ".html",
         ".pdf?__blob=publicationFile",
+        ".pdf?__blob=publicationFile&v=3",
         ".pdf?__blob=publicationFile&v=2",
         ".xlsx?__blob=publicationFile&v=2",
-        ".html",
     ))
     seen = set()
-    for url in candidates:
+    while candidates:
+        url = candidates.pop(0)
         if url in seen:
             continue
         seen.add(url)
@@ -696,9 +750,9 @@ def bafa_month_files(year: int, month: int, archive_links: list[tuple[str, str]]
                 yield content, "xlsx", url
             elif ".html" in url.split("?")[0]:
                 soup = BeautifulSoup(content, "html.parser")
-                candidates.extend(urljoin(url, a["href"]) for a in soup.select("a[href]")
+                candidates[0:0] = [urljoin(url, a["href"]) for a in soup.select("a[href]")
                                   if matching.search(a["href"].split("?")[0])
-                                  and re.search(r"\.(?:pdf|xlsx)(?:\?|$)", a["href"], re.I))
+                                  and re.search(r"\.(?:pdf|xlsx)(?:\?|$)", a["href"], re.I)]
         except RuntimeError:
             continue
 
@@ -707,7 +761,7 @@ def update_road_fuels(path: Path, verbose: bool) -> Outcome:
     obj = load_json(path, {"schema_version": 1, "rows": []})
     rows = {str(r["ym"]): r for r in obj.get("rows", [])}
     now = datetime.now(timezone.utc)
-    found = []
+    found, fully_verified = [], []
     try:
         archive_links = bafa_archive_links()
     except RuntimeError as e:
@@ -715,29 +769,35 @@ def update_road_fuels(path: Path, verbose: bool) -> Outcome:
         log(f"[road fuels] BAFA archive unavailable; trying direct downloads: {e}", verbose)
 
     # Recheck recent months for revisions and newly published reports.
-    for offset in range(15, -1, -1):
+    for offset in range(15, 0, -1):
         y, m = divmod(now.year * 12 + now.month - 1 - offset, 12)
         m += 1
         ym = ym_key(y, m)
-        verified = {}
+        verified, sources = {}, {}
         for content, typ, url in bafa_month_files(y, m, archive_links):
             try:
-                diesel, petrol = (extract_bafa_xlsx(content) if typ == "xlsx"
+                diesel, petrol = (extract_bafa_xlsx(content, y, m) if typ == "xlsx"
                                   else extract_bafa_pdf(content, y, m))
             except Exception as e:
                 log(f"[road fuels] {ym}: {url}: {e}", verbose)
                 continue
             for key, n, lo, hi in (("Diesel", diesel, 800, 5000), ("Petrol", petrol, 400, 3000)):
                 if n is not None and lo <= n <= hi:
-                    verified.setdefault(key, round(n, 1))
-            if len(verified) == 2:
+                    if key not in verified:
+                        verified[key] = round(n, 3)
+                        sources[key] = url
+            # Do not combine withheld cells across different report versions.
+            if verified:
                 break
         if not verified:
             log(f"[road fuels] {ym}: no validated domestic-delivery data", verbose)
             continue
         row = rows.setdefault(ym, {"ym": ym, "year": y, "month": m, "Diesel": None, "Petrol": None})
         row.update(verified)
+        row.setdefault("sources", {}).update(sources)
         found.append(ym)
+        if len(verified) == 2:
+            fully_verified.append(ym)
 
     out = deepcopy(obj)
     out.update({
@@ -746,20 +806,30 @@ def update_road_fuels(path: Path, verbose: bool) -> Outcome:
         "definition": "Domestic deliveries of diesel and petrol; not literal filling-station sales. Published monthly values may be revised.",
         "rows": sorted(rows.values(), key=lambda r: r["ym"]),
     })
-    changed = False
-    if found and out != obj:
-        out["updated_at"] = now_iso()
-        changed = write_json_if_changed(path, out)
     complete = [r["ym"] for r in out["rows"] if r.get("Diesel") is not None and r.get("Petrol") is not None]
     latest = f"{complete[-1][:4]}-{complete[-1][4:]}" if complete else None
-    note = "Validated BAFA reports: " + ", ".join(found[-6:]) if found else "No BAFA report validated."
-    # A successful download of an old report is not a fresh source check.
-    max_age = 4
-    expected_year, expected_month = divmod(now.year * 12 + now.month - 1 - max_age, 12)
-    warn = not found or latest is None or latest < f"{expected_year:04d}-{expected_month + 1:02d}"
+    out["latest_complete"] = latest
+    out["latest_by_fuel"] = {
+        key: max((f"{r['ym'][:4]}-{r['ym'][4:]}" for r in out["rows"] if r.get(key) is not None), default=None)
+        for key in ("Diesel", "Petrol")
+    }
+    out["checked_at"] = now_iso()
+    if out["rows"] != obj.get("rows"):
+        out["updated_at"] = out["checked_at"]
+    changed = write_json_if_changed(path, out)
+    note = "Validated BAFA reports: " + ", ".join(found) if found else "No BAFA report validated."
+    # Four months of publication lag are allowed (local monitoring policy).
+    expected_year, expected_month = divmod(now.year * 12 + now.month - 1 - 4, 12)
+    expected = f"{expected_year:04d}-{expected_month + 1:02d}"
+    start = f"{now.year:04d}01"
+    end = max(expected, latest or expected).replace("-", "")
+    gaps = [ym for ym in month_range(start, end) if ym not in complete] if start <= end else []
+    # The latest complete month must also have been rechecked, not just retained.
+    warn = not found or latest is None or latest < expected or latest.replace("-", "") not in fully_verified or gaps
     if warn:
         return Outcome(False, changed, latest, note, BAFA_INDEX,
-                       f"{note} Latest complete month: {latest or 'unknown'}; source may be stale.")
+                       f"{note} Latest complete month: {latest or 'unknown'}; "
+                       f"source may be stale. Missing complete months: {', '.join(gaps) or 'none'}")
     return Outcome(True, changed, latest, note, BAFA_INDEX)
 
 
@@ -778,69 +848,144 @@ def parse_bnetza_current(html:str) -> dict[str,Any]:
     if power is None: raise ValueError("BNetzA rated power not understood")
     if not (50_000<=normal<=500_000 and 5_000<=fast<=300_000 and 1<=power<=100):
         raise ValueError("BNetzA figures outside plausibility bounds")
-    return {"date":f"{year:04d}-{month:02d}-{day:02d}","label":f"{MONTH_EN[month-1]} {year}",
+    return {"date":datetime(year, month, day).date().isoformat(),"label":f"{MONTH_EN[month-1]} {year}",
             "normal":normal,"fast":fast,"power_mw":int(round(power*1000))}
 
 
-def update_charging(path:Path,verbose:bool) -> Outcome:
-    obj=load_json(path,{"schema_version":1,"rows":[]})
-    rows={str(r["date"]):r for r in obj.get("rows",[])}
-    html=get(BNETZA)
-    cur=parse_bnetza_current(html)
-    rows[cur["date"]]=cur
+def charging_date(value: Any) -> str:
+    if not isinstance(value, datetime) or value.day != 1 or value.year < 2017:
+        raise ValueError("Invalid BNetzA snapshot date")
+    return value.date().isoformat()
 
-    # Also try the small "Ladeinfrastruktur in Zahlen" workbook for historical
-    # snapshots. If its layout is not recognised, the current headline still updates.
-    workbook_note=""
-    try:
-        soup=BeautifulSoup(html,"html.parser")
-        href=None
-        for a in soup.find_all("a",href=True):
-            t=(a.get_text(" ",strip=True)+" "+a["href"]).lower()
-            if "ladeinfrastruktur" in t and "zahlen" in t and "xlsx" in t:
-                href=urljoin(BNETZA,a["href"]); break
-        if href:
-            content=get(href,binary=True)
-            wb=workbook_from_bytes(content)
-            added=0
-            for ws in wb.worksheets:
-                rows_ws=list(ws.iter_rows(values_only=True))
-                # Find a header containing normal/schnell; then locate date + values below.
-                for hi,header in enumerate(rows_ws[:60]):
-                    hs=[str(x or "").lower() for x in header]
-                    ncol=next((i for i,x in enumerate(hs) if "normal" in x and "lade" in x),None)
-                    fcol=next((i for i,x in enumerate(hs) if "schnell" in x and "lade" in x),None)
-                    if ncol is None or fcol is None: continue
-                    for vals in rows_ws[hi+1:]:
-                        n=parse_number(vals[ncol] if ncol<len(vals) else None)
-                        f=parse_number(vals[fcol] if fcol<len(vals) else None)
-                        if n is None or f is None or not (500<=n<=500000 and 50<=f<=300000): continue
-                        # Find a date/year in the same row.
-                        date=None
-                        for v in vals:
-                            if isinstance(v,datetime):
-                                date=v.strftime("%Y-%m-%d");break
-                            s=str(v or "")
-                            md=re.search(r"(20\d{2})[-./](\d{1,2})(?:[-./](\d{1,2}))?",s)
-                            if md:
-                                date=f"{int(md.group(1)):04d}-{int(md.group(2)):02d}-{int(md.group(3) or 1):02d}";break
-                            if re.fullmatch(r"20\d{2}",s.strip()):
-                                date=f"{s.strip()}-01-01";break
-                        if date:
-                            prev=rows.get(date,{})
-                            rows[date]={**prev,"date":date,"label":prev.get("label", date[:7]),"normal":int(round(n)),"fast":int(round(f))}
-                            added+=1
-                    break
-            workbook_note=f" Historical workbook rows recognised: {added}."
-    except Exception as e:
-        workbook_note=f" Historical workbook parse skipped: {e}"
 
-    out=deepcopy(obj)
-    out.update({"schema_version":1,"updated_at":now_iso(),"latest":cur["date"],
-                "source":{"name":"Bundesnetzagentur Ladesäulenregister","url":BNETZA},
-                "rows":sorted(rows.values(),key=lambda r:r["date"])})
-    changed=write_json_if_changed(path,out)
-    return Outcome(True,changed,cur["date"],f"{cur['normal']:,} normal + {cur['fast']:,} fast; {cur['power_mw']/1000:.2f} GW.{workbook_note}",BNETZA)
+def charging_row(date: str, normal: Any, fast: Any, total: Any, power_kw: Any,
+                 *, source: str, series: str) -> dict[str, Any]:
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (normal, fast, total, power_kw)):
+        raise ValueError(f"Non-numeric BNetzA figures for {date}")
+    n, f, t, p = (float(v) for v in (normal, fast, total, power_kw))
+    if (n is None or f is None or t is None or p is None or
+            not all(math.isfinite(v) for v in (n, f, t, p)) or
+            not all(v.is_integer() for v in (n, f, t)) or
+            not (500 <= n <= 1_000_000 and 50 <= f <= 1_000_000 and n + f == t)
+            or not 1_000 <= p <= 100_000_000):
+        raise ValueError(f"Unreconciled or implausible BNetzA figures for {date}")
+    dt = datetime.fromisoformat(date)
+    return {"date": date, "label": f"{MONTH_EN[dt.month - 1]} {dt.year}",
+            "normal": int(n), "fast": int(f), "power_mw": round(p / 1000, 3),
+            "source": source, "series": series}
+
+
+def extract_bnetza_workbook(content: bytes, source: str) -> tuple[list[dict], str]:
+    """Read nationwide horizontal tables only; never infer a date from another cell."""
+    wb = workbook_from_bytes(content)
+    points, power, current = (wb[name] for name in
+        ("3.1 Ladepunkte", "3.2 Ladeleistung", "2. Aktueller Überblick DEU"))
+    def require(ws, expected):
+        for cell, label in expected.items():
+            if ws[cell].value != label:
+                raise ValueError(f"Unexpected BNetzA label: {ws.title} {cell}")
+    require(points, {"E7": "Anzahl Ladepunkte", "E8": "Normalladepunkte",
+                     "E9": "Schnellladepunkte", "E10": "Ladepunkte insgesamt"})
+    require(power, {"E7": "Ladeleistung* insgesamt in kW", "E8": "Ladeleistung"})
+    require(current, {"F13": "Anzahl Ladepunkte", "F14": "Normalladepunkte",
+                      "F15": "Schnellladepunkte", "F16": "Insgesamt", "F18": "Ladeleistung* in kW"})
+    history = []
+    for col in range(6, max(points.max_column, power.max_column) + 1):
+        date_value, power_date = points.cell(7, col).value, power.cell(7, col).value
+        if date_value is None and power_date is None:
+            continue
+        if date_value != power_date:
+            raise ValueError("BNetzA historical power/count dates do not align")
+        date = charging_date(date_value)
+        history.append(charging_row(date, *(points.cell(i, col).value for i in (8, 9, 10)),
+                                    power.cell(8, col).value, source=source, series="quarterly"))
+    # Check every quarter, including the first; no silent holes.
+    dates = [r["date"] for r in history]
+    if not dates or dates[0] != "2017-01-01":
+        raise ValueError("BNetzA historical series start not recognised")
+    for i, date in enumerate(dates):
+        expected = f"{2017 + i // 4:04d}-{1 + 3 * (i % 4):02d}-01"
+        if date != expected:
+            raise ValueError(f"Missing, duplicate or invalid BNetzA quarter: {expected}")
+    snapshots = []
+    for col in (8, 9):
+        date = charging_date(current.cell(13, col).value)
+        if current.cell(13, col).value != current.cell(18, col).value:
+            raise ValueError("BNetzA current power/count dates do not align")
+        snapshots.append(charging_row(date, *(current.cell(i, col).value for i in (14, 15, 16)),
+                                      current.cell(19, col).value, source=source, series="monthly"))
+    latest = snapshots[0]["date"]
+    latest_dt = datetime.fromisoformat(latest)
+    quarter = f"{latest_dt.year:04d}-{1 + 3 * ((latest_dt.month - 1) // 3):02d}-01"
+    if dates[-1] != quarter or snapshots[1]["date"] != f"{latest_dt.year - 1:04d}-{latest_dt.month:02d}-01":
+        raise ValueError("BNetzA workbook snapshot dates are inconsistent")
+    for row in snapshots:
+        same = next((r for r in history if r["date"] == row["date"]), None)
+        if same and any(same[k] != row[k] for k in ("normal", "fast", "power_mw")):
+            raise ValueError("BNetzA overlapping snapshot disagrees with quarterly series")
+    merged = {r["date"]: r for r in snapshots}
+    merged.update({r["date"]: r for r in history})
+    return sorted(merged.values(), key=lambda r: r["date"]), latest
+
+
+def update_charging(path: Path, verbose: bool, *, now: datetime | None = None) -> Outcome:
+    obj = load_json(path, {"schema_version": 1, "rows": []})
+    rows = {str(r["date"]): r for r in obj.get("rows", [])}
+    now = now or datetime.now(timezone.utc)
+    latest_existing = max(rows, default="")
+    headline, links = None, []
+    for page in BNETZA_PAGES:
+        try:
+            html = get(page)
+            if headline is None:
+                try:
+                    headline = parse_bnetza_current(html)
+                    headline.update(source=page, series="monthly")
+                except ValueError:
+                    pass
+            links.extend(urljoin(page, a["href"]) for a in BeautifulSoup(html, "html.parser").select("a[href]")
+                         if re.search(r"/Ladesaeuleninfrastruktur\.xlsx(?:\?|$)", a["href"], re.I))
+        except RuntimeError as e:
+            log(f"[charging] {e}", verbose)
+    links.append(BNETZA_WORKBOOK)
+    imported, workbook_latest, workbook_url = [], None, None
+    for url in dict.fromkeys(links):
+        try:
+            candidate, latest = extract_bnetza_workbook(get(url, binary=True), url)
+            if latest > now.date().isoformat() or latest < latest_existing:
+                raise ValueError("BNetzA workbook is future-dated or older than retained data")
+            if headline and headline["date"] == latest:
+                current = next(r for r in candidate if r["date"] == latest)
+                if (any(current[k] != headline[k] for k in ("normal", "fast")) or
+                        abs(current["power_mw"] - headline["power_mw"]) > 5.1):
+                    raise ValueError("BNetzA workbook disagrees with same-date headline")
+            imported, workbook_latest, workbook_url = candidate, latest, url
+            break
+        except Exception as e:
+            log(f"[charging] {url}: {e}", verbose)
+    rows.update({r["date"]: r for r in imported})
+    # A fresh headline can advance a snapshot, but cannot claim historical validation.
+    if headline and headline["date"] >= max(rows, default="") and headline["date"] <= now.date().isoformat():
+        if headline["date"] not in rows or not imported and headline["date"] > latest_existing:
+            rows[headline["date"]] = headline
+    latest = max(rows, default=None)
+    out = deepcopy(obj)
+    out.update({"schema_version": 1, "checked_at": now_iso(), "latest": latest,
+                "source": {"name": "Bundesnetzagentur Ladesäulenregister / Ladeinfrastruktur in Zahlen",
+                           "url": BNETZA, "workbook": workbook_url or obj.get("source", {}).get("workbook")},
+                "rows": sorted(rows.values(), key=lambda r: r["date"])})
+    if out["rows"] != obj.get("rows"):
+        out["updated_at"] = out["checked_at"]
+    changed = write_json_if_changed(path, out)
+    expected_year, expected_month = divmod(now.year * 12 + now.month - 1 - 2, 12)
+    expected = f"{expected_year:04d}-{expected_month + 1:02d}-01"
+    if not imported or latest != workbook_latest or latest < expected:
+        note = f"Latest snapshot: {latest or 'unknown'}. National workbook not fully validated or stale."
+        return Outcome(False, changed, latest, note, BNETZA, note)
+    row = rows[latest]
+    note = (f"{row['normal']:,} normal + {row['fast']:,} fast; {row['power_mw']/1000:.2f} GW. "
+            f"{sum(r['series'] == 'quarterly' for r in imported)} quarterly snapshots validated.")
+    return Outcome(True, changed, latest, note, workbook_url)
 
 
 # ---------- Hydrogen documented snapshots ----------
