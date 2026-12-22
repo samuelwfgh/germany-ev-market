@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-11T23:31:28Z",
+  "checked_at": "2026-12-21T15:20:58Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -29,11 +29,11 @@
     },
     "charging": {
       "label": "Charging infrastructure",
-      "status": "ok",
+      "status": "warning",
       "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "160,783 normal + 59,109 fast; 9.82 GW. Historical workbook rows recognised: 0."
+      "note": "Source warning; unverified values were not imported. GET failed: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html (HTTP 404)"
     },
     "hydrogen": {
       "label": "Hydrogen stations",
