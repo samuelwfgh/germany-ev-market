@@ -378,7 +378,7 @@
   <div class="card"><div class="value">159</div><div class="label">BEV models offered · 2025</div><div class="detail">38 in 2020</div></div>
   <div class="card"><div class="value">≈+30%</div><div class="label">average BEV electric range · 2020→2025</div><div class="detail">ICCT/Fraunhofer ISI</div></div>
   <div class="card"><div class="value">≈−18%</div><div class="label">real price of comparable BEVs · 2020→2025</div><div class="detail">controls for vehicle characteristics + inflation</div></div>
-  <div class="card"><div class="value" id="chargingTotalValue">214,334</div><div class="label" id="chargingTotalLabel">public charging points · 1 Sep 2026</div><div class="detail" id="chargingTotalDetail">157,762 normal + 56,572 fast</div></div>
+  <div class="card"><div class="value" id="chargingTotalValue">N/A</div><div class="label" id="chargingTotalLabel">public charging points</div><div class="detail" id="chargingTotalDetail">Awaiting validated data</div></div>
 </div>
 <div class="grid">
   <div class="chartbox">
@@ -390,14 +390,20 @@
   <div class="chartbox">
     <div class="chart-title">Public charging-point growth</div>
     <div id="chargingLegend" class="legend"></div>
-    <div class="chart-note">Available Bundesnetzagentur snapshots. The updater appends new reporting months automatically; historic annual points remain for context.</div>
+    <div class="chart-note">Official nationwide quarterly snapshots since 2017, plus published monthly snapshots. Dates are spaced proportionally; earlier totals may be revised as reports arrive.</div>
     <div id="chargingGrowth" class="fig"></div>
-    <div class="chart-source">Source: Bundesnetzagentur</div>
+    <div class="chart-source">Source: Bundesnetzagentur · Ladeinfrastruktur in Zahlen (CC BY 4.0)</div>
+  </div>
+  <div class="chartbox full">
+    <div class="chart-title">Simultaneous rated public charging power</div>
+    <div class="chart-note">Published nationwide total in GW. Installed capacity is not electricity consumed.</div>
+    <div id="chargingPower" class="fig"></div>
+    <div class="chart-source">Source: Bundesnetzagentur · Ladeinfrastruktur in Zahlen</div>
   </div>
 </div>
 <div class="insight-strip">
-  <div class="insight"><div class="big">55,665</div><div class="caption">fast public charging points</div><div class="sub">1 Aug 2026 · 26.3% of all public points</div></div>
-  <div class="insight"><div class="big">9.22 GW</div><div class="caption">simultaneous rated public charging power</div><div class="sub">Bundesnetzagentur · 1 Aug 2026</div></div>
+  <div class="insight"><div class="big" id="chargingFastValue">N/A</div><div class="caption">fast public charging points</div><div class="sub" id="chargingFastDetail">Awaiting data</div></div>
+  <div class="insight"><div class="big" id="chargingPowerValue">N/A</div><div class="caption">simultaneous rated public charging power</div><div class="sub" id="chargingPowerDetail">Awaiting data</div></div>
   <div class="insight"><div class="big">19 vs 35</div><div class="caption">BEV vs ICE models in mini + small segments</div><div class="sub">2025 · affordability gap remains</div></div>
 </div>
 <div class="data-note good"><strong>Battery size / charging time:</strong> I have not added a national “average battery kWh” or “average 10–80% charging time” series because I did not find a clean, comparable German historical series I trust enough to put beside the official data. The ICCT study does report roughly 30% more average electric range from 2020 to 2025, and the Bundesnetzagentur provides an official charging-power/infrastructure series, so those are used instead.</div>
@@ -473,7 +479,7 @@
 </p>
 <div class="cards">
   <div class="card"><div class="value">33.38 Mt</div><div class="label">diesel + bio-component · 2025</div><div class="detail">preliminary domestic consumption · BAFA/AMI</div></div>
-  <div class="card"><div class="value">1.50 Mt</div><div class="label">petrol + bioethanol · Sep 2025</div><div class="detail">latest month available in published 2025 table</div></div>
+  <div class="card"><div class="value" id="latestPetrolValue">N/A</div><div class="label" id="latestPetrolLabel">petrol · latest available month</div><div class="detail">Domestic deliveries · BAFA / AMI</div></div>
   <div class="card"><div class="value">5.192 TWh</div><div class="label">certified road-EV electricity · 2025</div><div class="detail">UBA · THG-quota certificates</div></div>
   <div class="card"><div class="value">2.049 TWh</div><div class="label">public charging electricity · 2025</div><div class="detail">metered amount certified by UBA</div></div>
 </div>
@@ -482,14 +488,14 @@
     <div class="chart-title">Monthly domestic road-fuel consumption</div>
     <div class="chart-note">Diesel includes biodiesel/HVO blending; petrol includes bioethanol. Values are 1,000 tonnes per month. This is BAFA/AMI domestic fuel consumption/delivery data rather than retail till receipts. Monthly tables can be provisional and later annual totals may be revised. Petrol Oct–Dec 2025 remains unavailable in the latest published table and is left blank — not interpolated.</div>
     <div id="monthlyFuelDeliveries" class="fig"></div>
-    <div class="chart-source">Source: BAFA + AMI via UFOP monthly “Inlandsverbrauch Biokraftstoffe” tables</div>
+    <div class="chart-source">Source: BAFA official monthly reports; earlier BAFA/AMI data via UFOP “Inlandsverbrauch Biokraftstoffe”</div>
   </div>
   <div class="chartbox full">
     <div class="chart-title">Monthly liquid road-fuel consumption — stacked area</div>
     <div id="roadFuelAreaLegend" class="legend"></div>
-    <div class="chart-note">Area height is the combined measured diesel + petrol volume. The stacked series stops at Sep 2025 because a total would be misleading once petrol observations become unavailable.</div>
+    <div class="chart-note">Area height is the combined measured diesel + petrol volume. Only months with both fuel values are stacked; gaps remain blank and the chart resumes once both values are available.</div>
     <div id="monthlyFuelArea" class="fig"></div>
-    <div class="chart-source">Source: BAFA + AMI via UFOP · 2019–Sep 2025 complete monthly observations</div>
+    <div class="chart-source">Source: BAFA official monthly reports; earlier BAFA/AMI data via UFOP</div>
   </div>
   <div class="chartbox">
     <div class="chart-title">Certified electricity used for road EVs</div>
@@ -599,11 +605,7 @@ const FLEET_DATA=[
 const POWER_TREND=[
   {year:2017,kW:88},{year:2018,kW:89},{year:2019,kW:91},{year:2020,kW:92},{year:2021,kW:93},{year:2022,kW:94},{year:2023,kW:95},{year:2024,kW:95},{year:2025,kW:96}
 ];
-let CHARGING_DATA=[
-  {label:'2017',normal:5904,fast:774},{label:'2018',normal:9524,fast:1668},{label:'2019',normal:16972,fast:2840},
-  {label:'2020',normal:26678,fast:4328},{label:'2021',normal:37817,fast:6711},{label:'2022',normal:52210,fast:9889},
-  {label:'2023',normal:74960,fast:14953},{label:'2024',normal:104885,fast:25619},{label:'2025',normal:124870,fast:35939}
-];
+let CHARGING_DATA=[]; // Validated nationwide BNetzA dataset only.
 const MODEL_AVAILABILITY=[{label:'2020',BEV:38,ICE:275},{label:'2025',BEV:159,ICE:194}];
 
 // Used-market charts require the validated repository dataset; no invented fallback.
@@ -874,8 +876,46 @@ function groupedBars(id,data,series,{yMax=null,yFormatter=v=>String(Math.round(v
 function genericStackedBars(id,data,series,{yMax=null,yFormatter=v=>String(Math.round(v)),xKey='label'}={}){
   const ctx=baseSVG(650,300,{l:62,r:20,t:22,b:42}),totals=data.map(d=>series.reduce((sum,ser)=>sum+(Number.isFinite(d[ser.key])?d[ser.key]:0),0)),mx=yMax??niceMax(Math.max(...totals,1));axes(ctx,data.map((d,i)=>({x:ctx.m.l+(i+.5)*ctx.iw/data.length,label:String(d[xKey])})),mx,yFormatter);const slot=ctx.iw/data.length,bw=Math.min(70,slot*.56);data.forEach((d,i)=>{const x=ctx.m.l+(i+.5)*slot-bw/2;let y0=0;series.forEach(ser=>{const v=Number.isFinite(d[ser.key])?d[ser.key]:0;if(v<=0)return;const hh=v/mx*ctx.ih,y=ctx.m.t+ctx.ih-(y0+v)/mx*ctx.ih,r=svg('rect',{x,y,width:bw,height:hh,fill:ser.color,'data-series':ser.key});r.appendChild(svg('title',{},`${d[xKey]} · ${ser.label}: ${fmt(v)} GWh`));ctx.s.appendChild(r);y0+=v;});});setChart(id,ctx.s);
 }
+function chargingTimeScale(data,ctx){
+  const times=data.map(d=>Date.parse(d.date)),span=Math.max(1,times.at(-1)-times[0]);
+  const x=i=>ctx.m.l+6+(ctx.iw-12)*(times[i]-times[0])/span;
+  const ticks=data.flatMap((d,i)=>d.date.endsWith('-01-01')?[{x:x(i),label:d.date.slice(0,4)}]:[]);
+  if(!ticks.length)ticks.push({x:x(0),label:data[0].label});
+  return {x,ticks};
+}
 function chargingStackedChart(id,data){
-  const ctx=baseSVG(650,300,{l:58,r:18,t:18,b:42}),totals=data.map(d=>d.normal+d.fast),mx=niceMax(Math.max(...totals));axes(ctx,data.map((d,i)=>({x:ctx.m.l+(i+.5)*ctx.iw/data.length,label:d.label})),mx,v=>v>=1000?`${Math.round(v/1000)}k`:Math.round(v));const slot=ctx.iw/data.length,bw=Math.min(44,slot*.62);data.forEach((d,i)=>{const x=ctx.m.l+(i+.5)*slot-bw/2;let y0=0;[['normal','#78917e','Normal'],['fast','#2f6f45','Fast']].forEach(([k,c,label])=>{const v=d[k],hh=v/mx*ctx.ih,y=ctx.m.t+ctx.ih-(y0+v)/mx*ctx.ih,r=svg('rect',{x,y,width:bw,height:hh,fill:c,'data-series':k});r.appendChild(svg('title',{},`${d.label} · ${label}: ${fmt(v)}`));ctx.s.appendChild(r);y0+=v;});});setChart(id,ctx.s);
+  if(!data.length){document.getElementById(id).textContent='No validated charging data available.';return;}
+  const ctx=baseSVG(650,300,{l:58,r:18,t:18,b:42}),mx=niceMax(Math.max(...data.map(d=>d.normal+d.fast)));
+  const {x,ticks}=chargingTimeScale(data,ctx);
+  axes(ctx,ticks,mx,v=>v>=1000?`${Math.round(v/1000)}k`:Math.round(v));
+  data.forEach((d,i)=>{
+    const step=Math.min(i?x(i)-x(i-1):Infinity,i+1<data.length?x(i+1)-x(i):Infinity);
+    const bw=Math.min(32,step*.75),left=x(i)-bw/2;let y0=0;
+    [['normal','#78917e','Normal'],['fast','#2f6f45','Fast']].forEach(([k,c,label])=>{
+      const v=d[k],hh=v/mx*ctx.ih,y=ctx.m.t+ctx.ih-(y0+v)/mx*ctx.ih;
+      const r=svg('rect',{x:left,y,width:bw,height:hh,fill:c,'data-series':k,class:'chart-series'});
+      bindInteractiveElement(r,`${d.date} · ${label}: ${fmt(v)} · total ${fmt(d.normal+d.fast)}`,k);
+      ctx.s.appendChild(r);y0+=v;
+    });
+  });
+  setChart(id,ctx.s);
+}
+function chargingPowerChart(id,data){
+  if(!data.some(d=>Number.isFinite(d.power_mw))){document.getElementById(id).textContent='No validated charging-power data available.';return;}
+  const ctx=baseSVG(860,310,{l:58,r:18,t:18,b:42}),mx=niceMax(Math.max(...data.map(d=>d.power_mw??0))/1000);
+  const {x,ticks}=chargingTimeScale(data,ctx);
+  axes(ctx,ticks,mx,v=>`${v.toFixed(1)} GW`);
+  let segment=[];
+  const flush=()=>{if(segment.length>1)ctx.s.appendChild(svg('polyline',{points:segment.join(' '),fill:'none',stroke:'#2f6f45','stroke-width':2,'data-series':'power'}));segment=[];};
+  data.forEach((d,i)=>{
+    if(!Number.isFinite(d.power_mw)){flush();return;}
+    const cx=x(i),cy=ctx.m.t+ctx.ih-d.power_mw/1000/mx*ctx.ih;
+    segment.push(`${cx},${cy}`);
+    const point=svg('circle',{cx,cy,r:3,fill:'#2f6f45','data-series':'power'});
+    bindInteractiveElement(point,`${d.date} · ${(d.power_mw/1000).toFixed(3)} GW`,'power');
+    ctx.s.appendChild(point);
+  });
+  flush();setChart(id,ctx.s);
 }
 
 function absoluteStackedAreaChart(id,data,series,{yMax=null,yFormatter=v=>String(Math.round(v))}={}){
@@ -951,6 +991,7 @@ function renderStatic(){
   groupedBars('modelAvailability',MODEL_AVAILABILITY,[{key:'BEV',label:'BEV',color:'#3a923a'},{key:'ICE',label:'ICE',color:'#8a8a8a'}],{yMax:300});
   renderKeyLegend('chargingLegend',['normal','fast'],{normal:'Normal',fast:'Fast'},{normal:'#78917e',fast:'#2f6f45'});
   chargingStackedChart('chargingGrowth',CHARGING_DATA);
+  chargingPowerChart('chargingPower',CHARGING_DATA);
 
   genericLineChart('streetStations',STREET_STATIONS,[{key:'count',label:'Street stations',color:'#6e6e6e'}],{yMin:13950,yMax:14175,yFormatter:v=>fmt(v)});
   genericLineChart('hydrogenStations',HYDROGEN_STATIONS,[{key:'count',label:'H₂ stations',color:'#65b9c7'}],{yMin:0,yMax:100,yFormatter:v=>String(Math.round(v)),xKey:'label'});
@@ -1076,7 +1117,11 @@ function updateChargingCard(){
   if(!CHARGING_DATA.length)return;
   const d=CHARGING_DATA.at(-1),total=(d.normal||0)+(d.fast||0);
   document.getElementById('chargingTotalValue').textContent=fmt(total);
-  document.getElementById('chargingTotalLabel').textContent=`public charging points · ${d.label}`;
+  document.getElementById('chargingTotalLabel').textContent=`public charging points · ${d.date}`;
+  document.getElementById('chargingFastValue').textContent=fmt(d.fast);
+  document.getElementById('chargingFastDetail').textContent=`${d.date} · ${(100*d.fast/total).toFixed(1)}% of all public points`;
+  document.getElementById('chargingPowerValue').textContent=Number.isFinite(d.power_mw)?`${(d.power_mw/1000).toFixed(2)} GW`:'N/A';
+  document.getElementById('chargingPowerDetail').textContent=`Bundesnetzagentur · ${d.date}`;
   document.getElementById('chargingTotalDetail').textContent=`${fmt(d.normal||0)} normal + ${fmt(d.fast||0)} fast${d.power_mw?` · ${(d.power_mw/1000).toFixed(2)} GW`:''}`;
 }
 async function fetchJSON(path){
@@ -1094,7 +1139,7 @@ function renderFreshness(meta){
     const item=document.createElement('div');item.className='freshness-item'+(warning?' warning':'');
     for(const [cls,value] of [['fresh-title',d.label||k],['fresh-latest',d.latest||'unknown'],
       ['fresh-note',(d.cadence||'')+(warning?' · source check warning':'')],
-      ...(k==='used_transfers'&&warning?[['fresh-note',d.note||'']]:[])]){
+      ...(['used_transfers','road_fuels','charging'].includes(k)&&warning?[['fresh-note',d.note||'']]:[])]){
       const child=document.createElement('div');child.className=cls;child.textContent=value;item.appendChild(child);
     }el.appendChild(item);
   });
@@ -1155,8 +1200,16 @@ function normaliseRoadJSON(j){
   });
 }
 function normaliseChargingJSON(j){
-  if(!Array.isArray(j?.rows)||!j.rows.length)return;
-  CHARGING_DATA=j.rows.filter(r=>Number.isFinite(+r.normal)&&Number.isFinite(+r.fast)).map(r=>({...r,normal:+r.normal,fast:+r.fast,power_mw:r.power_mw==null?undefined:+r.power_mw,label:r.label||r.date}));
+  if(!Array.isArray(j?.rows))return;
+  CHARGING_DATA=j.rows.filter(r=>typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(Date.parse(r.date))&&Number.isInteger(r.normal)&&r.normal>0&&Number.isInteger(r.fast)&&r.fast>0)
+    .map(r=>({...r,power_mw:Number.isFinite(r.power_mw)&&r.power_mw>0?r.power_mw:null,label:r.label||r.date}))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+function updateRoadFuelCard(){
+  const d=ROAD_FUEL_MONTHLY.findLast(r=>Number.isFinite(r.Petrol));
+  if(!d)return;
+  document.getElementById('latestPetrolValue').textContent=`${(d.Petrol/1000).toFixed(2)} Mt`;
+  document.getElementById('latestPetrolLabel').textContent=`petrol · ${d.label}`;
 }
 function normaliseH2JSON(j){
   if(Array.isArray(j?.rows)&&j.rows.length)HYDROGEN_STATIONS=j.rows.filter(r=>Number.isFinite(+r.count)).map(r=>({...r,count:+r.count,label:r.label||r.date}));
@@ -1182,7 +1235,7 @@ function normaliseH2JSON(j){
     if(f.status==='fulfilled'){normaliseRoadJSON(f.value);loaded++;}
     if(c.status==='fulfilled'){normaliseChargingJSON(c.value);loaded++;}
     if(h.status==='fulfilled'){normaliseH2JSON(h.value);loaded++;}
-    renderStatic();updateUsedCards();updateChargingCard();
+    renderStatic();updateUsedCards();updateChargingCard();updateRoadFuelCard();
     if(m.status==='fulfilled'){renderFreshness(m.value);loaded++;}
 
     // First-run/history safety net: once GitHub Actions populates the repository

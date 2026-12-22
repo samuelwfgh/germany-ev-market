@@ -1,65 +1,372 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T12:07:02Z",
+  "updated_at": "2026-12-22T11:36:57Z",
   "latest": "2026-11-01",
   "source": {
-    "name": "Bundesnetzagentur Ladesäulenregister",
-    "url": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html"
+    "name": "Bundesnetzagentur Ladesäulenregister / Ladeinfrastruktur in Zahlen",
+    "url": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/artikel.html",
+    "workbook": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39"
   },
   "rows": [
     {
       "date": "2017-01-01",
-      "label": "2017",
-      "normal": 5904,
-      "fast": 774
+      "label": "Jan 2017",
+      "normal": 6079,
+      "fast": 665,
+      "power_mw": 139.723,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2017-04-01",
+      "label": "Apr 2017",
+      "normal": 6706,
+      "fast": 733,
+      "power_mw": 154.129,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2017-07-01",
+      "label": "Jul 2017",
+      "normal": 7335,
+      "fast": 857,
+      "power_mw": 171.37,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2017-10-01",
+      "label": "Oct 2017",
+      "normal": 8396,
+      "fast": 1204,
+      "power_mw": 206.19,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2018-01-01",
-      "label": "2018",
-      "normal": 9524,
-      "fast": 1668
+      "label": "Jan 2018",
+      "normal": 9703,
+      "fast": 1451,
+      "power_mw": 241.556,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2018-04-01",
+      "label": "Apr 2018",
+      "normal": 10678,
+      "fast": 1684,
+      "power_mw": 271.769,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2018-07-01",
+      "label": "Jul 2018",
+      "normal": 12253,
+      "fast": 1868,
+      "power_mw": 309.468,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2018-10-01",
+      "label": "Oct 2018",
+      "normal": 14146,
+      "fast": 2224,
+      "power_mw": 370.541,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2019-01-01",
-      "label": "2019",
-      "normal": 16972,
-      "fast": 2840
+      "label": "Jan 2019",
+      "normal": 17219,
+      "fast": 2600,
+      "power_mw": 466.782,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2019-04-01",
+      "label": "Apr 2019",
+      "normal": 19061,
+      "fast": 2859,
+      "power_mw": 533.442,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2019-07-01",
+      "label": "Jul 2019",
+      "normal": 21370,
+      "fast": 3250,
+      "power_mw": 645.227,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2019-10-01",
+      "label": "Oct 2019",
+      "normal": 23883,
+      "fast": 3642,
+      "power_mw": 734.373,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2020-01-01",
-      "label": "2020",
-      "normal": 26678,
-      "fast": 4328
+      "label": "Jan 2020",
+      "normal": 26896,
+      "fast": 4055,
+      "power_mw": 829.626,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2020-04-01",
+      "label": "Apr 2020",
+      "normal": 29237,
+      "fast": 4461,
+      "power_mw": 903.346,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2020-07-01",
+      "label": "Jul 2020",
+      "normal": 31484,
+      "fast": 4856,
+      "power_mw": 979.769,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2020-10-01",
+      "label": "Oct 2020",
+      "normal": 34314,
+      "fast": 5349,
+      "power_mw": 1064.043,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2021-01-01",
-      "label": "2021",
-      "normal": 37817,
-      "fast": 6711
+      "label": "Jan 2021",
+      "normal": 38166,
+      "fast": 6123,
+      "power_mw": 1211.952,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2021-04-01",
+      "label": "Apr 2021",
+      "normal": 41350,
+      "fast": 6585,
+      "power_mw": 1308.943,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2021-07-01",
+      "label": "Jul 2021",
+      "normal": 45160,
+      "fast": 7137,
+      "power_mw": 1421.465,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2021-10-01",
+      "label": "Oct 2021",
+      "normal": 48610,
+      "fast": 8034,
+      "power_mw": 1562.444,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2022-01-01",
-      "label": "2022",
-      "normal": 52210,
-      "fast": 9889
+      "label": "Jan 2022",
+      "normal": 52865,
+      "fast": 9110,
+      "power_mw": 1749.435,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2022-04-01",
+      "label": "Apr 2022",
+      "normal": 58779,
+      "fast": 9844,
+      "power_mw": 1916.734,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2022-07-01",
+      "label": "Jul 2022",
+      "normal": 62605,
+      "fast": 11103,
+      "power_mw": 2148.493,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2022-10-01",
+      "label": "Oct 2022",
+      "normal": 68231,
+      "fast": 12320,
+      "power_mw": 2371.147,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2023-01-01",
-      "label": "2023",
-      "normal": 74960,
-      "fast": 14953
+      "label": "Jan 2023",
+      "normal": 75899,
+      "fast": 14107,
+      "power_mw": 2698.336,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2023-04-01",
+      "label": "Apr 2023",
+      "normal": 82591,
+      "fast": 16523,
+      "power_mw": 3194.482,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2023-07-01",
+      "label": "Jul 2023",
+      "normal": 90828,
+      "fast": 19209,
+      "power_mw": 3705.559,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2023-10-01",
+      "label": "Oct 2023",
+      "normal": 97639,
+      "fast": 21392,
+      "power_mw": 4063.931,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2024-01-01",
-      "label": "2024",
-      "normal": 104885,
-      "fast": 25619
+      "label": "Jan 2024",
+      "normal": 106289,
+      "fast": 24834,
+      "power_mw": 4560.072,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2024-04-01",
+      "label": "Apr 2024",
+      "normal": 111952,
+      "fast": 27001,
+      "power_mw": 4883.595,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2024-07-01",
+      "label": "Jul 2024",
+      "normal": 118229,
+      "fast": 30029,
+      "power_mw": 5319.347,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2024-10-01",
+      "label": "Oct 2024",
+      "normal": 124214,
+      "fast": 32754,
+      "power_mw": 5739.146,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2025-01-01",
-      "label": "2025",
-      "normal": 124870,
-      "fast": 35939
+      "label": "Jan 2025",
+      "normal": 129317,
+      "fast": 36700,
+      "power_mw": 6305.746,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2025-04-01",
+      "label": "Apr 2025",
+      "normal": 134239,
+      "fast": 39161,
+      "power_mw": 6676.009,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2025-07-01",
+      "label": "Jul 2025",
+      "normal": 138770,
+      "fast": 42167,
+      "power_mw": 7135.559,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2025-10-01",
+      "label": "Oct 2025",
+      "normal": 143525,
+      "fast": 45863,
+      "power_mw": 7681.122,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2025-11-01",
+      "label": "Nov 2025",
+      "normal": 145549,
+      "fast": 46949,
+      "power_mw": 7844.901,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "monthly"
+    },
+    {
+      "date": "2026-01-01",
+      "label": "Jan 2026",
+      "normal": 149096,
+      "fast": 50154,
+      "power_mw": 8351.227,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2026-04-01",
+      "label": "Apr 2026",
+      "normal": 153137,
+      "fast": 52601,
+      "power_mw": 8741.282,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
+    },
+    {
+      "date": "2026-07-01",
+      "label": "Jul 2026",
+      "normal": 157300,
+      "fast": 55579,
+      "power_mw": 9225.947,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2026-08-01",
@@ -78,16 +385,21 @@
     {
       "date": "2026-10-01",
       "label": "Oct 2026",
-      "normal": 160376,
-      "fast": 57737,
-      "power_mw": 9570
+      "normal": 160873,
+      "fast": 58380,
+      "power_mw": 9696.299,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "quarterly"
     },
     {
       "date": "2026-11-01",
       "label": "Nov 2026",
       "normal": 160783,
       "fast": 59109,
-      "power_mw": 9820
+      "power_mw": 9818.99,
+      "source": "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/_DL/Ladesaeuleninfrastruktur.xlsx?__blob=publicationFile&v=39",
+      "series": "monthly"
     }
-  ]
+  ],
+  "checked_at": "2026-12-22T11:36:57Z"
 }

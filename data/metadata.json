@@ -20,19 +20,19 @@
     },
     "road_fuels": {
       "label": "Road fuels",
-      "status": "warning",
-      "latest": "2026-06",
+      "status": "ok",
+      "latest": "2026-09",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Source warning; see dataset/month status. Validated BAFA reports: 202509, 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
+      "note": "Validated BAFA reports: 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609"
     },
     "charging": {
       "label": "Charging infrastructure",
-      "status": "warning",
+      "status": "ok",
       "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "Source warning; see dataset/month status. GET failed: https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/start.html (HTTP 404)"
+      "note": "160,783 normal + 59,109 fast; 9.82 GW. 40 quarterly snapshots validated."
     },
     "hydrogen": {
       "label": "Hydrogen stations",

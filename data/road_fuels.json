@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-09T18:51:37Z",
+  "updated_at": "2026-12-22T11:36:56Z",
   "unit": "1000 tonnes",
   "source": {
     "name": "BAFA Amtliche Mineralöldaten",
@@ -597,25 +597,109 @@
       "Petrol": null
     },
     {
+      "ym": "202601",
+      "year": 2026,
+      "month": 1,
+      "Diesel": 2337.536,
+      "Petrol": 1306.306,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_1.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_1.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
+      "ym": "202602",
+      "year": 2026,
+      "month": 2,
+      "Diesel": 2340.394,
+      "Petrol": 1315.438,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_2.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_2.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
+      "ym": "202603",
+      "year": 2026,
+      "month": 3,
+      "Diesel": 2492.751,
+      "Petrol": 1298.998,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_3.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_3.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
       "ym": "202604",
       "year": 2026,
       "month": 4,
-      "Diesel": 2364.2,
-      "Petrol": 1403.8
+      "Diesel": 2364.163,
+      "Petrol": 1403.796,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_4.pdf?__blob=publicationFile&v=3",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_4.pdf?__blob=publicationFile&v=3"
+      }
     },
     {
       "ym": "202605",
       "year": 2026,
       "month": 5,
-      "Diesel": 2698.3,
-      "Petrol": 1584.8
+      "Diesel": 2698.324,
+      "Petrol": 1584.771,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_5.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_5.pdf?__blob=publicationFile&v=2"
+      }
     },
     {
       "ym": "202606",
       "year": 2026,
       "month": 6,
-      "Diesel": 2946.2,
-      "Petrol": 1616.9
+      "Diesel": 2946.22,
+      "Petrol": 1616.929,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_6.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_6.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
+      "ym": "202607",
+      "year": 2026,
+      "month": 7,
+      "Diesel": 2478.051,
+      "Petrol": 1470.979,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_7.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_7.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
+      "ym": "202608",
+      "year": 2026,
+      "month": 8,
+      "Diesel": 2387.443,
+      "Petrol": 1443.293,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_8.pdf?__blob=publicationFile&v=2",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_8.pdf?__blob=publicationFile&v=2"
+      }
+    },
+    {
+      "ym": "202609",
+      "year": 2026,
+      "month": 9,
+      "Diesel": 2262.305,
+      "Petrol": 1312.438,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_9.pdf?__blob=publicationFile&v=3",
+        "Petrol": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2026_9.pdf?__blob=publicationFile&v=3"
+      }
     }
-  ]
+  ],
+  "latest_complete": "2026-09",
+  "latest_by_fuel": {
+    "Diesel": "2026-09",
+    "Petrol": "2026-09"
+  },
+  "checked_at": "2026-12-22T11:36:56Z"
 }
