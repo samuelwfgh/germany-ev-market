@@ -331,7 +331,7 @@
       "New": 261698
     }
   ],
-  "checked_at": "2026-12-22T14:00:02Z",
+  "checked_at": "2026-12-23T13:48:26Z",
   "coverage_start": "202601",
   "expected_through": "202611",
   "month_status": {
@@ -379,49 +379,49 @@
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202606.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202606.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     },
     "202607": {
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202607.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202607.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     },
     "202608": {
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202608.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202608.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     },
     "202609": {
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202609.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     },
     "202610": {
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202610.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     },
     "202611": {
       "total": "validated",
       "split": "validated",
       "total_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=4",
-      "total_validated_at": "2026-12-22T14:00:02Z",
+      "total_validated_at": "2026-12-23T13:48:26Z",
       "split_source": "https://www.kba.de/SharedDocs/Downloads/DE/Statistik/Fahrzeuge/FZ9/fz9_202611.xlsx?__blob=publicationFile&v=4",
-      "split_validated_at": "2026-12-22T14:00:02Z"
+      "split_validated_at": "2026-12-23T13:48:26Z"
     }
   }
 }
