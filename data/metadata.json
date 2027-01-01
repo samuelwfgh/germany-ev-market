@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-31T14:32:32Z",
+  "checked_at": "2027-01-01T14:58:05Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -16,7 +16,7 @@
       "latest": "2026-11 total / 2026-11 drivetrain",
       "cadence": "monthly",
       "source": "KBA FZ 9",
-      "note": "Validated monthly Pkw totals (FZ 9.1): 202606, 202607, 202608, 202609, 202610, 202611. Validated monthly drivetrain splits (FZ 9.2): 202606, 202607, 202608, 202609, 202610, 202611."
+      "note": "Validated monthly Pkw totals (FZ 9.1): 202607, 202608, 202609, 202610, 202611. Validated monthly drivetrain splits (FZ 9.2): 202607, 202608, 202609, 202610, 202611."
     },
     "road_fuels": {
       "label": "Road fuels",
@@ -24,7 +24,7 @@
       "latest": "2026-06",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Source warning; see dataset/month status. Validated BAFA reports: 202509, 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
+      "note": "Source warning; see dataset/month status. Validated BAFA reports: 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
     },
     "charging": {
       "label": "Charging infrastructure",
