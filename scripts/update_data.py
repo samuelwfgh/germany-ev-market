@@ -933,16 +933,26 @@ def update_charging(path: Path, verbose: bool, *, now: datetime | None = None) -
     rows = {str(r["date"]): r for r in obj.get("rows", [])}
     now = now or datetime.now(timezone.utc)
     latest_existing = max(rows, default="")
-    headline, links = None, []
+    headlines, links = {}, []
+    conflicted_dates = set()
+    def agrees(a, b):
+        return (all(a[k] == b[k] for k in ("normal", "fast")) and
+                abs(a["power_mw"] - b["power_mw"]) <= 5.1)
     for page in BNETZA_PAGES:
         try:
             html = get(page)
-            if headline is None:
-                try:
-                    headline = parse_bnetza_current(html)
-                    headline.update(source=page, series="monthly")
-                except ValueError:
-                    pass
+            try:
+                headline = parse_bnetza_current(html)
+                headline.update(source=page, series="monthly")
+                date = headline["date"]
+                if latest_existing <= date <= now.date().isoformat():
+                    if date in headlines and not agrees(headlines[date], headline):
+                        conflicted_dates.add(date)
+                        log(f"[charging] conflicting headlines for {date}", verbose)
+                    else:
+                        headlines.setdefault(date, headline)
+            except ValueError:
+                pass
             links.extend(urljoin(page, a["href"]) for a in BeautifulSoup(html, "html.parser").select("a[href]")
                          if re.search(r"/Ladesaeuleninfrastruktur\.xlsx(?:\?|$)", a["href"], re.I))
         except RuntimeError as e:
@@ -954,16 +964,19 @@ def update_charging(path: Path, verbose: bool, *, now: datetime | None = None) -
             candidate, latest = extract_bnetza_workbook(get(url, binary=True), url)
             if latest > now.date().isoformat() or latest < latest_existing:
                 raise ValueError("BNetzA workbook is future-dated or older than retained data")
-            if headline and headline["date"] == latest:
+            if latest in conflicted_dates:
+                raise ValueError("BNetzA headlines disagree for workbook date")
+            if latest in headlines:
                 current = next(r for r in candidate if r["date"] == latest)
-                if (any(current[k] != headline[k] for k in ("normal", "fast")) or
-                        abs(current["power_mw"] - headline["power_mw"]) > 5.1):
+                if not agrees(current, headlines[latest]):
                     raise ValueError("BNetzA workbook disagrees with same-date headline")
-            imported, workbook_latest, workbook_url = candidate, latest, url
-            break
+            if workbook_latest is None or latest > workbook_latest:
+                imported, workbook_latest, workbook_url = candidate, latest, url
         except Exception as e:
             log(f"[charging] {url}: {e}", verbose)
     rows.update({r["date"]: r for r in imported})
+    headline = max((h for d, h in headlines.items() if d not in conflicted_dates),
+                   key=lambda h: h["date"], default=None)
     # A fresh headline can advance a snapshot, but cannot claim historical validation.
     if headline and headline["date"] >= max(rows, default="") and headline["date"] <= now.date().isoformat():
         if headline["date"] not in rows or not imported and headline["date"] > latest_existing:
@@ -979,7 +992,7 @@ def update_charging(path: Path, verbose: bool, *, now: datetime | None = None) -
     changed = write_json_if_changed(path, out)
     expected_year, expected_month = divmod(now.year * 12 + now.month - 1 - 2, 12)
     expected = f"{expected_year:04d}-{expected_month + 1:02d}-01"
-    if not imported or latest != workbook_latest or latest < expected:
+    if not imported or latest != workbook_latest or latest < expected or any(d >= latest for d in conflicted_dates):
         note = f"Latest snapshot: {latest or 'unknown'}. National workbook not fully validated or stale."
         return Outcome(False, changed, latest, note, BNETZA, note)
     row = rows[latest]
