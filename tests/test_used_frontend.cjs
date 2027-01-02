@@ -36,3 +36,28 @@ test('year boundaries and a retained reconciled split',()=>{
 test('empty source does not revive historical fallback',()=>{
   assert.deepEqual(normaliseUsedData({}),{market:[],shares:[]});
 });
+
+const chargeSource=html.slice(html.indexOf('function normaliseChargingJSON('),html.indexOf('function updateRoadFuelCard('));
+const chargeScaleSource=html.slice(html.indexOf('function chargingTimeScale('),html.indexOf('function chargingStackedChart('));
+const {normaliseCharge,scale}=vm.runInThisContext(`
+  (()=>{let CHARGING_DATA=[];
+    ${chargeSource}
+    ${chargeScaleSource}
+    return {normaliseCharge:j=>{normaliseChargingJSON(j);return CHARGING_DATA},scale:chargingTimeScale};
+  })()
+`);
+test('charging rejects null counts, sorts real dates, preserves missing power',()=>{
+  const rows=normaliseCharge({rows:[
+    {date:'2026-11-01',normal:160783,fast:59109,power_mw:9818.99},
+    {date:'2017-01-01',normal:6079,fast:665,power_mw:null},
+    {date:'2026-01-01',normal:null,fast:1000}
+  ]});
+  assert.deepEqual(rows.map(r=>r.date),['2017-01-01','2026-11-01']);
+  assert.equal(rows[0].power_mw,null);
+  assert.equal(rows[1].normal+rows[1].fast,219892);
+});
+test('charging chart spaces snapshots by their true dates',()=>{
+  const dates=['2026-01-01','2026-10-01','2026-11-01'].map(date=>({date,label:date}));
+  const {x}=scale(dates,{m:{l:50},iw:600});
+  assert.ok(x(1)-x(0)>8*(x(2)-x(1)));
+});

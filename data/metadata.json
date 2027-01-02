@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2027-01-02T13:46:47Z",
+  "checked_at": "2027-01-02T14:27:33Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -20,11 +20,11 @@
     },
     "road_fuels": {
       "label": "Road fuels",
-      "status": "warning",
-      "latest": "2026-06",
+      "status": "ok",
+      "latest": "2026-09",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Source warning; see dataset/month status. Validated BAFA reports: 202510, 202511, 202512 Latest complete month: 2026-06; source may be stale."
+      "note": "Validated BAFA reports: 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609 (Source validation on 2027-01-02.)"
     },
     "charging": {
       "label": "Charging infrastructure",
@@ -32,7 +32,7 @@
       "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "160,783 normal + 59,109 fast; 9.82 GW. Historical workbook rows recognised: 0."
+      "note": "160,783 normal + 59,109 fast; 9.82 GW. 40 quarterly snapshots validated. (Source validation on 2027-01-02.)"
     },
     "hydrogen": {
       "label": "Hydrogen stations",

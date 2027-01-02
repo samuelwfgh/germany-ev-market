@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json, sys, math, re
 from pathlib import Path
+from datetime import date
 
 FUEL_KEYS=("Diesel","Petrol","NonPluginHybrid","PluginHybrid","BatteryElectric","Hydrogen","Others")
 
@@ -113,9 +114,19 @@ def main():
 
     charging=load(data/"charging_infrastructure.json")
     assert len(charging.get("rows",[]))>=5
+    dates=[]
     for r in charging["rows"]:
-        assert 0<int(r["normal"])<1_000_000
-        assert 0<int(r["fast"])<1_000_000
+        assert type(r["normal"]) is int and 0<r["normal"]<1_000_000
+        assert type(r["fast"]) is int and 0<r["fast"]<1_000_000
+        assert date.fromisoformat(r["date"]).isoformat()==r["date"]
+        dates.append(r["date"])
+        if r.get("power_mw") is not None:
+            assert isinstance(r["power_mw"],(int,float)) and 0<r["power_mw"]<100_000
+    assert dates == sorted(set(dates)), "Unordered or duplicate charging snapshots"
+    assert charging["latest"] == dates[-1]
+    quarters=[r["date"] for r in charging["rows"] if r.get("series")=="quarterly"]
+    for i,d in enumerate(quarters):
+        assert d == f"{2017+i//4:04d}-{1+3*(i%4):02d}-01", "Incomplete historical charging quarters"
 
     h2=load(data/"hydrogen_stations.json")
     assert len(h2.get("rows",[]))>=2

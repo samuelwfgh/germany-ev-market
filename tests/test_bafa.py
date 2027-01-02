@@ -77,4 +77,36 @@ class BafaTests(unittest.TestCase):
         report = "https://www.bafa.de/SharedDocs/Downloads/Monatlicher_Bericht.pdf"
         actual = list(updater.bafa_month_files(2026, 6, [("Amtliche Mineralöldaten Juni 2026", report)]))
         self.assertEqual(actual, [(b"%PDF sample", "pdf", report)])
-        self.assertIn(".pdf?__blob=publicationFile", get.call_args_list[1].args[0])
+        self.assertTrue(any(".pdf?__blob=publicationFile" in call.args[0] for call in get.call_args_list[1:]))
+
+    @patch.object(updater, "get")
+    def test_unpadded_archive_landing_and_pdf_version(self, get):
+        landing = updater.BAFA_BASE + "moel_amtliche_daten_2026_9.html"
+        pdf = landing.replace(".html", ".pdf?__blob=publicationFile&v=3")
+        def retrieve(url, *, binary=False):
+            if url == landing:
+                return f'<a href="{pdf}">Download</a>'.encode()
+            if url == pdf:
+                return b"%PDF sample"
+            raise RuntimeError("HTTP 404")
+        get.side_effect = retrieve
+        iterator = updater.bafa_month_files(2026, 9, [("", landing)])
+        self.assertEqual(next(iterator), (b"%PDF sample", "pdf", pdf))
+        self.assertEqual([call.args[0] for call in get.call_args_list], [landing, pdf])
+
+    def test_cid_decoder_is_limited_to_known_arial_font(self):
+        class Encoded:
+            chars = [{"text": "(cid:36)", "fontname": "ABCDEF+ArialMT"},
+                     {"text": "(cid:3)", "fontname": "ABCDEF+ArialMT"},
+                     {"text": "(cid:20)", "fontname": "ABCDEF+Arial-BoldMT"},
+                     {"text": "(cid:36)", "fontname": "UnknownFont"},
+                     {"text": "(cid:999)", "fontname": "ABCDEF+ArialMT"}]
+        self.assertEqual("".join(c["text"] for c in updater.bafa_decoded_chars(Encoded())), "A 1��")
+
+    def test_spreadsheet_report_period_required_in_live_import(self):
+        wb = Workbook()
+        wb.active.append(["Monat: Januar 2026"])
+        stream = io.BytesIO()
+        wb.save(stream)
+        with self.assertRaises(ValueError):
+            updater.extract_bafa_xlsx(stream.getvalue(), 2026, 2)
