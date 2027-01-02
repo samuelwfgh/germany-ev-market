@@ -579,22 +579,31 @@
       "ym": "202510",
       "year": 2025,
       "month": 10,
-      "Diesel": 2977.5,
-      "Petrol": null
+      "Diesel": 2977.493,
+      "Petrol": null,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2025_10.pdf?__blob=publicationFile&v=2"
+      }
     },
     {
       "ym": "202511",
       "year": 2025,
       "month": 11,
-      "Diesel": 2730.8,
-      "Petrol": null
+      "Diesel": 2730.759,
+      "Petrol": null,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2025_11.pdf?__blob=publicationFile&v=2"
+      }
     },
     {
       "ym": "202512",
       "year": 2025,
       "month": 12,
-      "Diesel": 2766.1,
-      "Petrol": null
+      "Diesel": 2766.126,
+      "Petrol": null,
+      "sources": {
+        "Diesel": "https://www.bafa.de/SharedDocs/Downloads/DE/Energie/Mineraloel/moel_amtliche_daten_2025_12.pdf?__blob=publicationFile&v=2"
+      }
     },
     {
       "ym": "202601",
@@ -701,5 +710,5 @@
     "Diesel": "2026-09",
     "Petrol": "2026-09"
   },
-  "checked_at": "2027-01-02T14:27:33Z"
+  "checked_at": "2027-01-02T14:29:35Z"
 }

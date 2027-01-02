@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2027-01-02T14:27:33Z",
+  "checked_at": "2027-01-02T14:29:39Z",
   "datasets": {
     "new_registrations": {
       "label": "New registrations",
@@ -24,7 +24,7 @@
       "latest": "2026-09",
       "cadence": "monthly with publication lag",
       "source": "BAFA",
-      "note": "Validated BAFA reports: 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609 (Source validation on 2027-01-02.)"
+      "note": "Validated BAFA reports: 202510, 202511, 202512, 202601, 202602, 202603, 202604, 202605, 202606, 202607, 202608, 202609"
     },
     "charging": {
       "label": "Charging infrastructure",
@@ -32,7 +32,7 @@
       "latest": "2026-11-01",
       "cadence": "monthly",
       "source": "Bundesnetzagentur",
-      "note": "160,783 normal + 59,109 fast; 9.82 GW. 40 quarterly snapshots validated. (Source validation on 2027-01-02.)"
+      "note": "160,783 normal + 59,109 fast; 9.82 GW. 40 quarterly snapshots validated."
     },
     "hydrogen": {
       "label": "Hydrogen stations",
